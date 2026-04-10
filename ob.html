@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Organizational Behaviour – Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lora:wght@400;600&family=Source+Code+Pro:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f5f0;
+    --page-bg: #ffffff;
+    --ink: #111111;
+    --ink-muted: #444444;
+    --ink-light: #777777;
+    --accent: #111111;
+    --line: #cccccc;
+    --chapter-bg: #111111;
+    --chapter-text: #ffffff;
+    --code-bg: #f0f0f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    color: var(--ink);
+    touch-action: none;
+    user-select: none;
+  }
+
+  /* COVER */
+  #cover {
+    position: fixed;
+    inset: 0;
+    background: #111111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    transform-origin: left center;
+    transition: transform 0.9s cubic-bezier(0.77,0,0.18,1), opacity 0.6s;
+  }
+  #cover.open {
+    transform: perspective(1400px) rotateY(-180deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cover-border-outer {
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(255,255,255,0.35);
+    pointer-events: none;
+  }
+  .cover-border-inner {
+    position: absolute;
+    inset: 22px;
+    border: 1px solid rgba(255,255,255,0.1);
+    pointer-events: none;
+  }
+  .cover-corner {
+    position: absolute;
+    width: 22px; height: 22px;
+    border-color: #ffffff;
+    border-style: solid;
+    opacity: 0.9;
+  }
+  .cover-corner.tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
+  .cover-corner.tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
+  .cover-corner.bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
+  .cover-corner.br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
+  .cover-inner {
+    position: relative;
+    text-align: center;
+    padding: 40px 32px;
+    z-index: 1;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .cover-eyebrow {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 8vw, 44px);
+    color: #ffffff;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .cover-title-accent { color: #ffffff; display: block; }
+  .cover-subtitle {
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 40px;
+    font-style: italic;
+    letter-spacing: 1px;
+  }
+  .cover-rule {
+    width: 60px; height: 1px;
+    background: rgba(255,255,255,0.5);
+    margin: 0 auto 36px;
+  }
+  .cover-btn {
+    padding: 15px 50px;
+    border: 2px solid rgba(255,255,255,0.8);
+    background: transparent;
+    color: #ffffff;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 2px;
+  }
+  .cover-btn:hover, .cover-btn:active { background: #ffffff; color: #111111; }
+
+  /* BOOK */
+  #book {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* PAGE */
+  .page {
+    position: absolute;
+    inset: 0;
+    background: var(--page-bg);
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+  }
+  .page.active { display: flex; }
+
+  .page.flip-out-left {
+    animation: flipOutLeft 0.52s cubic-bezier(0.55,0.085,0.68,0.53) both;
+    transform-origin: left center;
+    z-index: 10;
+  }
+  .page.flip-in-right {
+    animation: flipInRight 0.52s cubic-bezier(0.25,0.46,0.45,0.94) both;
+    transform-origin: left center;
+    z-index: 9;
+  }
+  .page.flip-out-right {
+    animation: flipOutRight 0.52s cubic-bezier(0.55,0.085,0.68,0.53) both;
+    transform-origin: right center;
+    z-index: 10;
+  }
+  .page.flip-in-left {
+    animation: flipInLeft 0.52s cubic-bezier(0.25,0.46,0.45,0.94) both;
+    transform-origin: right center;
+    z-index: 9;
+  }
+
+  @keyframes flipOutLeft {
+    0%   { transform: perspective(1200px) rotateY(0deg); filter: brightness(1); }
+    60%  { transform: perspective(1200px) rotateY(-90deg) translateZ(30px); filter: brightness(0.7); }
+    100% { transform: perspective(1200px) rotateY(-180deg); opacity: 0; filter: brightness(0.3); }
+  }
+  @keyframes flipInRight {
+    0%   { transform: perspective(1200px) rotateY(180deg); opacity: 0; filter: brightness(0.3); }
+    40%  { transform: perspective(1200px) rotateY(90deg) translateZ(30px); opacity: 1; filter: brightness(0.7); }
+    100% { transform: perspective(1200px) rotateY(0deg); filter: brightness(1); }
+  }
+  @keyframes flipOutRight {
+    0%   { transform: perspective(1200px) rotateY(0deg); filter: brightness(1); }
+    60%  { transform: perspective(1200px) rotateY(90deg) translateZ(30px); filter: brightness(0.7); }
+    100% { transform: perspective(1200px) rotateY(180deg); opacity: 0; filter: brightness(0.3); }
+  }
+  @keyframes flipInLeft {
+    0%   { transform: perspective(1200px) rotateY(-180deg); opacity: 0; filter: brightness(0.3); }
+    40%  { transform: perspective(1200px) rotateY(-90deg) translateZ(30px); opacity: 1; filter: brightness(0.7); }
+    100% { transform: perspective(1200px) rotateY(0deg); filter: brightness(1); }
+  }
+
+  .page::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.07), transparent);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .page::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: linear-gradient(270deg, rgba(0,0,0,0.07), transparent);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .page-header {
+    padding: 10px 20px 8px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: #fafafa;
+  }
+  .page-chapter-tag {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #555;
+    font-weight: 400;
+  }
+  .page-num {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    color: #999;
+    letter-spacing: 1px;
+  }
+
+  .chapter-page {
+    background: #111111 !important;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffffff;
+  }
+  .chapter-page::before, .chapter-page::after { display: none; }
+  .chapter-page .chapter-content {
+    padding: 40px 32px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .chapter-roman {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    color: rgba(255,255,255,0.12);
+    line-height: 1;
+    margin-bottom: 12px;
+    font-style: italic;
+    letter-spacing: -2px;
+  }
+  .chapter-num-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 16px;
+    display: block;
+  }
+  .chapter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 6vw, 30px);
+    color: #ffffff;
+    line-height: 1.25;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+  .chapter-divider {
+    width: 50px; height: 1px;
+    background: rgba(255,255,255,0.4);
+    margin: 0 auto 18px;
+  }
+  .chapter-desc {
+    font-family: 'Lora', serif;
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.5px;
+    line-height: 2;
+    font-style: italic;
+  }
+  .chapter-swipe-hint {
+    position: absolute;
+    bottom: 30px;
+    left: 0; right: 0;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.25);
+    text-align: center;
+  }
+
+  .page-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .page-content::-webkit-scrollbar { width: 3px; }
+  .page-content::-webkit-scrollbar-thumb { background: #cccccc; border-radius: 2px; }
+
+  .q-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(14px, 4vw, 17px);
+    font-weight: 700;
+    color: #111111;
+    line-height: 1.35;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #111111;
+  }
+
+  .ans-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #555;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .intro {
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    line-height: 1.75;
+    color: #222;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .point {
+    margin-bottom: 11px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eeeeee;
+  }
+  .point:last-child { border-bottom: none; margin-bottom: 0; }
+  .point-title {
+    font-family: 'Lora', serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #111111;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .point-title::before {
+    content: attr(data-num);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    color: #888;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+  .point-body {
+    font-family: 'Lora', serif;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #333;
+    padding-left: 22px;
+    font-weight: 400;
+  }
+
+  .qbank-tag {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 8px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: #111111;
+    display: inline-block;
+    padding: 3px 10px;
+    margin-bottom: 8px;
+    border-radius: 2px;
+  }
+
+  #nav-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 50px;
+    background: #ffffff;
+    border-top: 1px solid #dddddd;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 100;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+  }
+  .nav-btn {
+    width: 38px; height: 38px;
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    color: #111;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-btn:active { background: #111; color: #fff; }
+  .nav-btn:disabled { opacity: 0.3; pointer-events: none; }
+  #nav-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #555;
+    text-align: center;
+    flex: 1;
+    padding: 0 12px;
+  }
+
+  #menu-btn {
+    position: fixed;
+    top: 12px; right: 14px;
+    width: 38px; height: 38px;
+    background: #111111;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    z-index: 150;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #menu-btn span {
+    display: block;
+    width: 16px; height: 1.5px;
+    background: #ffffff;
+    border-radius: 1px;
+    transition: all 0.3s;
+  }
+  #menu-btn.active span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  #menu-btn.active span:nth-child(2) { opacity: 0; }
+  #menu-btn.active span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+
+  #zoom-controls {
+    position: fixed;
+    top: 12px; left: 14px;
+    display: none;
+    gap: 6px;
+    z-index: 150;
+  }
+  .zoom-btn {
+    width: 32px; height: 32px;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #111;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 0.2s;
+  }
+  .zoom-btn:active { background: #111; color: #fff; }
+
+  #nav-panel {
+    position: fixed;
+    top: 0; right: 0;
+    width: min(80vw, 280px);
+    height: 100%;
+    background: #ffffff;
+    border-left: 1px solid #ddd;
+    z-index: 140;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+  }
+  #nav-panel.open { transform: translateX(0); }
+  .nav-panel-header {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid #eee;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #555;
+    flex-shrink: 0;
+    background: #fafafa;
+  }
+  #nav-items-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+  #nav-items-container::-webkit-scrollbar { width: 3px; }
+  #nav-items-container::-webkit-scrollbar-thumb { background: #ddd; }
+  .nav-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid #f5f5f5;
+  }
+  .nav-item:hover, .nav-item.active { background: #f0f0f0; }
+  .nav-item.chapter-nav { background: #f8f8f8; }
+  .nav-item.chapter-nav.active { background: #111111; }
+  .nav-item.chapter-nav.active .nav-item-label { color: #ffffff; }
+  .nav-item-num {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    color: #999;
+    flex-shrink: 0;
+    margin-top: 2px;
+    min-width: 20px;
+  }
+  .nav-item-label {
+    font-family: 'Lora', serif;
+    font-size: 11px;
+    color: #333;
+    line-height: 1.4;
+  }
+
+  #nav-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.25);
+    z-index: 139;
+    display: none;
+  }
+  #nav-overlay.show { display: block; }
+
+  #swipe-hint {
+    position: fixed;
+    bottom: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #999;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    padding: 6px 14px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    z-index: 120;
+    white-space: nowrap;
+  }
+  #swipe-hint.show { opacity: 1; }
+
+  #zoom-wrapper {
+    position: absolute;
+    inset: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div id="cover">
+  <div class="cover-border-outer"></div>
+  <div class="cover-border-inner"></div>
+  <div class="cover-corner tl"></div>
+  <div class="cover-corner tr"></div>
+  <div class="cover-corner bl"></div>
+  <div class="cover-corner br"></div>
+  <div class="cover-inner">
+    <div class="cover-eyebrow">QUESTION BANK · COMPLETE NOTES</div>
+    <div class="cover-title">Organizational<span class="cover-title-accent">Behaviour</span></div>
+    <div class="cover-subtitle">46 Questions · 9 Chapters</div>
+    <div class="cover-rule"></div>
+    <button class="cover-btn" onclick="openBook()">START →</button>
+  </div>
+</div>
+
+<!-- UI -->
+<button id="menu-btn" onclick="toggleNav()">
+  <span></span><span></span><span></span>
+</button>
+<div id="zoom-controls">
+  <button class="zoom-btn" onclick="zoomIn()">+</button>
+  <button class="zoom-btn" onclick="zoomOut()">−</button>
+  <button class="zoom-btn" onclick="zoomReset()" style="font-size:10px;letter-spacing:-1px">1:1</button>
+</div>
+<div id="book">
+  <div id="zoom-wrapper"></div>
+</div>
+<div id="nav-bar">
+  <button class="nav-btn" id="btn-prev" onclick="goPage(-1)">&#8592;</button>
+  <span id="nav-label"></span>
+  <button class="nav-btn" id="btn-next" onclick="goPage(1)">&#8594;</button>
+</div>
+<div id="nav-panel">
+  <div class="nav-panel-header">Contents</div>
+  <div id="nav-items-container"></div>
+</div>
+<div id="nav-overlay" onclick="closeNav()"></div>
+<div id="swipe-hint">← SWIPE TO NAVIGATE →</div>
+
+<script>
+const pages = [
+
+// ── CHAPTER 1 ──────────────────────────────────────────────
+{ type:'chapter', roman:'I', num:'Chapter 01', title:'Organization &\nOrganizational Behaviour', desc:'Definition · Disciplines · Evolution · Models · Importance' },
+
+{ type:'question', chap:'Chapter 1', q:'Q1. Explain Organization and Organizational Behaviour.',
+  intro:`An organization is a structured social system consisting of groups and individuals working together to meet some agreed-upon objectives. It is a coordinated unit where people combine efforts, resources, and skills to achieve common goals that no single person could accomplish alone. Organizations exist in every form — businesses, hospitals, schools, government bodies, and NGOs. Organizational Behaviour (OB) is the systematic study of how individuals and groups act within organizations, and how the organization's structure and culture affect human behaviour. OB draws from psychology, sociology, and management to help organizations function more effectively.`,
+  points:[
+    { t:'Definition of Organization', b:'An organization is a formally coordinated social unit composed of two or more people that functions on a relatively continuous basis to achieve a common goal or set of goals. It has a defined structure, roles, rules, and a shared purpose. Organizations range from small family businesses to large multinational corporations.' },
+    { t:'Definition of OB', b:'Organizational Behaviour is the study of the behaviour of people in organizational settings, how individuals interact with each other, and how individuals act within the organization as a whole. It focuses on improving organizational effectiveness and employee well-being by applying behavioural science knowledge.' },
+    { t:'Nature of OB', b:'OB is an applied behavioural science. It is interdisciplinary, drawing from psychology (individual behaviour), sociology (group dynamics), anthropology (culture), and economics. It is both descriptive (what happens) and prescriptive (what should happen), making it useful for managers in real-world settings.' },
+    { t:'Scope of OB', b:'The scope of OB covers three levels — individual level (personality, perception, motivation), group level (teams, leadership, conflict), and organizational level (culture, structure, change). These three levels interact with each other and together determine how an organization performs.' },
+    { t:'Goals of OB', b:'The primary goals of OB are to describe, understand, predict, and control human behaviour at work. Managers who understand OB can predict how employees will behave, explain why employees behave the way they do, and influence behaviour to improve productivity and satisfaction.' },
+    { t:'Importance of OB', b:'OB helps managers build effective teams, resolve conflicts, motivate employees, design better organizational structures, and manage change. It provides a scientific basis for decision-making about people. In today\'s complex global business environment, understanding OB is essential for every manager and leader.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 1', q:'Q2. Explain the disciplines contributing to OB.',
+  intro:`Organizational Behaviour is an interdisciplinary field. It draws knowledge and theories from several behavioural and social sciences to understand and predict human behaviour in the workplace. These contributing disciplines each focus on different aspects of human behaviour — from the individual mind to large social systems — and together provide OB with a rich, multi-dimensional perspective. No single discipline alone can fully explain the complexity of human behaviour in organizations.`,
+  points:[
+    { t:'Psychology', b:'Psychology is the science that seeks to measure, explain, and change the behaviour and mental processes of individuals. It contributes to OB in areas such as learning, motivation, personality, emotions, perception, training, leadership effectiveness, job satisfaction, and stress management. It is the most influential discipline in OB.' },
+    { t:'Sociology', b:'Sociology studies people in relation to their fellow human beings. It contributes to OB by helping us understand group dynamics, team behaviour, organizational culture, power and politics, communication patterns, and organizational change. It provides insight into how social structures affect individual behaviour.' },
+    { t:'Social Psychology', b:'Social psychology blends concepts from psychology and sociology. It focuses on how people influence one another. Contributions to OB include attitude change, communication patterns, group decision-making, group pressure and conformity, and how people work together. It bridges the gap between individual and group behaviour.' },
+    { t:'Anthropology', b:'Anthropology is the study of societies to understand human beings and their activities. Anthropological research helps us understand differences in fundamental values, attitudes, and behaviour between people in different countries and within organizations. It contributes greatly to OB\'s understanding of organizational culture and cross-cultural management.' },
+    { t:'Political Science', b:'Political science studies the behaviour of individuals and groups within a political environment. Concepts like power, conflict, coalition-building, negotiation, and resource allocation — borrowed from political science — are directly applicable to organizational settings. Understanding organizational politics is essential for managers.' },
+    { t:'Economics', b:'Economics contributes to OB through concepts like decision-making theory, resource allocation, incentive structures, and organizational efficiency. Behavioural economics, in particular, has reshaped our understanding of how people actually make decisions at work — often irrationally — challenging classical economic assumptions.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 1', q:'Q3. Explain the historical evolution of OB.',
+  intro:`Organizational Behaviour as a formal discipline is relatively young, but its roots go back to the early days of the Industrial Revolution. As organizations grew larger and more complex, the need to understand and manage human behaviour at work became increasingly important. The evolution of OB reflects broader changes in society, technology, and management thinking — from viewing workers as mere machines to recognizing them as the most important asset an organization has.`,
+  points:[
+    { t:'Classical Era (1900s–1930s)', b:'The classical era was dominated by Frederick Taylor\'s Scientific Management, which focused on efficiency through time-motion studies and piece-rate pay. Henri Fayol contributed principles of management, and Max Weber developed Bureaucracy theory. Workers were treated as economic beings, and there was little concern for human feelings or motivation.' },
+    { t:'Hawthorne Studies (1927–1932)', b:'The Hawthorne Studies, conducted at Western Electric\'s Hawthorne plant by Elton Mayo and colleagues, were a turning point. They discovered that social factors — not just physical conditions — significantly affected worker productivity. The Hawthorne Effect showed that workers perform better when they feel observed and valued, giving birth to the Human Relations movement.' },
+    { t:'Human Relations Movement (1930s–1950s)', b:'Following the Hawthorne studies, the Human Relations Movement emphasized the importance of social needs, group dynamics, and employee morale. Abraham Maslow\'s Hierarchy of Needs and Douglas McGregor\'s Theory X and Theory Y emerged during this period, shifting the focus from task efficiency to employee satisfaction and motivation.' },
+    { t:'Behavioural Science Approach (1950s–1960s)', b:'The Behavioural Science approach applied rigorous scientific methods to study organizational behaviour. Researchers like Herzberg, Likert, and Argyris studied motivation, leadership, and organizational design systematically. This era saw the integration of psychology, sociology, and anthropology into management thinking.' },
+    { t:'Systems and Contingency Approach (1970s–1980s)', b:'The Systems approach viewed organizations as open systems interacting with their environment. The Contingency approach argued that there is no one best way to manage — the best approach depends on the situation. These frameworks helped managers adapt their style to different contexts and challenges.' },
+    { t:'Modern OB (1990s–Present)', b:'Modern OB addresses topics like diversity, globalization, emotional intelligence, virtual teams, and positive psychology. It incorporates neuroscience to understand decision-making and leadership. Today, OB is data-driven, evidence-based, and focuses on well-being, engagement, and organizational agility in a rapidly changing world.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 1', q:'Q4. Explain models of OB.',
+  intro:`Models of Organizational Behaviour represent the beliefs and assumptions that managers hold about people and their role in the organization. These models determine how managers treat employees and how they design organizational systems. Keith Davis and John Newstrom identified four major models of OB, each reflecting a different management philosophy and historical era. Understanding these models helps managers choose the most appropriate approach for their specific organizational context.`,
+  points:[
+    { t:'Autocratic Model', b:'The autocratic model is the oldest model, based on power and authority. The manager has absolute power and employees must follow orders or face punishment. Employees depend on their boss for everything. This model was dominant during the Industrial Revolution. While effective in crises, it creates fear, resentment, and low morale among employees.' },
+    { t:'Custodial Model', b:'The custodial model emerged from the need to reduce employee insecurity and dissatisfaction with the autocratic model. It is based on economic resources — organizations offer good pay, benefits, and job security. Employees become dependent on the organization. While it improves satisfaction, it can create passive, benefit-focused employees who lack motivation to perform beyond the minimum.' },
+    { t:'Supportive Model', b:'The supportive model is based on leadership rather than money or authority. Managers support employees in their jobs by creating a climate that helps them grow. Employees are motivated by their own drives and desires, not just money. This model works well in wealthy societies where basic needs are already met and employees seek growth, status, and recognition.' },
+    { t:'Collegial Model', b:'The collegial model is based on partnership and teamwork. Managers and employees work as partners, sharing responsibility and decision-making. This model works well in professional and knowledge-based work environments. It builds a sense of community, mutual trust, and shared responsibility. Employees become self-disciplined and feel a moral responsibility to meet quality standards.' },
+    { t:'System Model', b:'The system model is the most modern approach. It focuses on the whole organizational system and aims to create an environment where employees are passionate about their work and care about the organization\'s success. It emphasizes shared vision, high performance, and employee well-being simultaneously, going beyond individual motivation to organizational commitment.' },
+    { t:'Significance of Models', b:'Understanding these models helps managers recognize their own assumptions about people. Moving from autocratic to more collaborative models generally leads to higher employee motivation, satisfaction, and performance. The best model depends on the organization\'s culture, the nature of work, and the maturity and skills of the workforce.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 1', q:'Q5. Explain need and importance of OB.',
+  intro:`Organizational Behaviour is one of the most important fields of study for managers, leaders, and anyone who works within an organization. In today's complex, diverse, and rapidly changing business environment, understanding how people behave at work — individually and in groups — is not just useful, it is essential. OB provides managers with the knowledge and tools they need to create effective organizations, motivate employees, resolve conflicts, and achieve organizational goals.`,
+  points:[
+    { t:'Understanding Employee Behaviour', b:'OB helps managers understand why employees behave the way they do — why some are motivated while others are not, why some teams perform brilliantly while others fail. This understanding is the foundation of effective management. Without it, managers make decisions based on guesswork rather than evidence.' },
+    { t:'Improving Productivity', b:'By understanding what motivates employees, how to design effective jobs, and how to build high-performing teams, OB directly contributes to improved organizational productivity. Motivated, satisfied, and engaged employees consistently outperform disengaged ones, making OB knowledge a direct driver of organizational performance.' },
+    { t:'Managing Diversity', b:'Modern organizations are diverse — in terms of age, gender, culture, and background. OB provides frameworks for managing this diversity effectively, leveraging differences as strengths rather than seeing them as problems. Understanding cultural differences and individual needs helps create inclusive, high-performing organizations.' },
+    { t:'Conflict Resolution', b:'Conflict is inevitable in any organization. OB equips managers with the knowledge to understand the causes of conflict, distinguish between functional and dysfunctional conflict, and apply appropriate resolution strategies. Effective conflict management preserves relationships, improves decision quality, and prevents costly disruptions.' },
+    { t:'Organizational Change', b:'Organizations must constantly adapt to changing environments. OB provides insights into why people resist change and how to overcome that resistance. Understanding individual and group dynamics helps leaders plan and implement change initiatives more effectively, reducing disruption and increasing the success rate of change programs.' },
+    { t:'Leadership Development', b:'OB is the foundation of leadership development. By studying leadership theories, motivation, communication, and influence, aspiring leaders can develop the skills they need to inspire and guide others. Organizations that invest in leadership development based on OB principles consistently outperform those that do not.' }
+  ]
+},
+
+// ── CHAPTER 2 ──────────────────────────────────────────────
+{ type:'chapter', roman:'II', num:'Chapter 02', title:'Perception &\nDecision Making', desc:'Factors · Attribution · Shortcuts · Decision Process · Ethics' },
+
+{ type:'question', chap:'Chapter 2', q:'Q1. Explain perception and factors influencing it.',
+  intro:`Perception is the process by which individuals organize and interpret their sensory impressions in order to give meaning to their environment. It is not a passive recording of reality — it is an active, selective, and interpretive process. Two people can look at the same thing and see it very differently, based on their unique experiences, needs, and mental frameworks. In organizations, perception is critically important because people's behaviour is based not on reality as it is, but on reality as they perceive it to be.`,
+  points:[
+    { t:'Definition of Perception', b:'Perception is defined as the process by which individuals select, organize, interpret, and respond to information from the world around them. It acts as a filter between the real world and the individual\'s experience of it. What we perceive becomes our reality, making perception one of the most powerful forces shaping human behaviour in organizations.' },
+    { t:'Factors in the Perceiver', b:'The person doing the perceiving significantly influences what is perceived. Key factors in the perceiver include attitudes (preexisting positive or negative evaluations), motives (current needs and desires), interests (what the person cares about), past experience (familiarity with similar stimuli), and expectations (what the person anticipates seeing).' },
+    { t:'Factors in the Target', b:'Characteristics of the object or person being perceived also affect perception. These include novelty (new things stand out), motion (moving objects attract attention), size (larger objects are more noticeable), background (contrast with surroundings), proximity (things physically close are grouped), and similarity (similar things are grouped together).' },
+    { t:'Factors in the Situation', b:'The context in which perception takes place also matters. The time, place, lighting, temperature, and social setting can all alter what we perceive. For example, a casual comment in a relaxed setting may be interpreted very differently from the same comment in a formal performance review setting.' },
+    { t:'Perceptual Process', b:'Perception occurs in three stages. First, selection — we cannot attend to all stimuli, so we select what to notice. Second, organization — we arrange selected stimuli into meaningful patterns using principles like proximity and similarity. Third, interpretation — we assign meaning to the organized patterns based on our prior experience and knowledge.' },
+    { t:'Perception and Behaviour', b:'In organizations, perception directly shapes behaviour. How employees perceive their pay as fair or unfair, their boss as supportive or threatening, or their work as meaningful or pointless determines their motivation, job satisfaction, and commitment. Managers who understand perception can reduce misunderstandings and create more positive work experiences.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 2', q:'Q2. Explain Attribution Theory.',
+  intro:`Attribution theory deals with how people explain the causes of behaviour — both their own behaviour and the behaviour of others. When we observe someone doing something, we instinctively try to determine whether their behaviour was caused by internal factors (their own personality, ability, or effort) or external factors (the situation, luck, or other people). Fritz Heider first proposed attribution theory, which was later developed by Harold Kelley into a more systematic framework. Attribution has profound implications for how managers evaluate employee performance.`,
+  points:[
+    { t:'Internal vs. External Attribution', b:'Internal attribution assigns the cause of behaviour to the person — their ability, effort, personality, or character. External attribution assigns the cause to the environment — the situation, task difficulty, luck, or other people. Whether we attribute behaviour internally or externally determines how we respond. A manager who attributes poor performance internally may punish an employee; one who attributes it externally may provide support.' },
+    { t:'Kelley\'s Three Determinants', b:'Harold Kelley proposed three factors we use to judge whether to make internal or external attributions. Distinctiveness refers to whether the person behaves differently in different situations. Consensus refers to whether others behave similarly in the same situation. Consistency refers to whether the person behaves the same way across time and situations.' },
+    { t:'Distinctiveness', b:'If a person behaves differently across different situations (high distinctiveness), we tend to make external attributions. If they behave the same way in all situations (low distinctiveness), we attribute behaviour internally. For example, if an employee is rude only to one particular client, we look for external reasons specific to that client.' },
+    { t:'Consensus and Consistency', b:'High consensus (everyone behaves the same way) leads to external attribution. Low consensus leads to internal attribution. High consistency (person always behaves this way) supports internal attribution. Low consistency (behaviour changes over time) suggests external attribution. These three factors work together to determine how we explain behaviour.' },
+    { t:'Fundamental Attribution Error', b:'The fundamental attribution error is our tendency to underestimate the influence of external factors and overestimate the influence of internal factors when judging others\' behaviour. We are quick to blame individuals for failures while ignoring situational factors. This is one of the most important and consistent findings in social psychology.' },
+    { t:'Self-Serving Bias', b:'The self-serving bias is our tendency to attribute our successes to internal factors and our failures to external factors. We take personal credit for good outcomes and blame bad outcomes on circumstances. This bias protects our self-esteem but can prevent learning and growth. Managers must be aware of this bias in both themselves and their employees.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 2', q:'Q3. Explain shortcuts in judging others.',
+  intro:`Making judgments about people is a complex cognitive task. Because we cannot process all available information about every person we encounter, we use mental shortcuts — also called heuristics — to simplify the process. While these shortcuts save time and cognitive effort, they often lead to systematic errors and biases in our judgments. In organizational contexts, these shortcuts can lead to unfair hiring decisions, performance evaluations, and interpersonal relationships. Understanding them is the first step to overcoming their negative effects.`,
+  points:[
+    { t:'Selective Perception', b:'Selective perception is our tendency to notice and pay attention only to information that is consistent with our existing beliefs and expectations, while ignoring contradictory information. In organizations, managers may only see the aspects of an employee\'s performance that confirm their pre-existing view, missing important evidence that contradicts it.' },
+    { t:'Halo Effect', b:'The halo effect occurs when we draw a general impression of a person based on a single characteristic. If we like one quality — say, punctuality — we tend to assume the person is also intelligent, competent, and hardworking. This effect distorts performance evaluations because one strong (or weak) trait overshadows all others.' },
+    { t:'Contrast Effect', b:'The contrast effect occurs when our evaluation of a person is influenced by comparisons with other people we have recently encountered. For example, an average job candidate may be rated as excellent if the previous candidates were very poor, or as poor if the previous candidates were exceptional. Absolute performance is not evaluated fairly.' },
+    { t:'Stereotyping', b:'Stereotyping involves judging someone based on the group they belong to (age, gender, nationality, religion, etc.) rather than on their individual characteristics. Stereotypes assign attributes to people based on group membership, leading to unfair and inaccurate judgments. Despite being widely recognized as unfair, stereotypes remain pervasive in workplace decisions.' },
+    { t:'Projection', b:'Projection is the tendency to attribute our own characteristics, feelings, or motives to others. For example, a dishonest manager may assume their employees are also dishonest. Projection distorts our perception of others and can lead to poor management decisions because we are actually seeing ourselves, not the people we are evaluating.' },
+    { t:'Recency Effect', b:'The recency effect is the tendency to give more weight to the most recent information when forming judgments. In performance appraisals, a manager may focus on an employee\'s performance in the last few weeks rather than the full year. This unfairly rewards or punishes employees based on recent events rather than overall performance.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 2', q:'Q4. Explain link between perception and decision making.',
+  intro:`Perception and decision making are deeply intertwined. Every decision begins with a perception of the problem — what the problem is, why it exists, and what solutions are available. Since perceptions are selective, filtered, and often distorted by biases, the decisions that follow are inevitably shaped by those perceptual distortions. In organizations, managers make dozens of decisions every day, and the quality of those decisions depends heavily on the accuracy of their perceptions. Understanding this link is essential for improving organizational decision making.`,
+  points:[
+    { t:'Perception Defines the Problem', b:'Before any decision can be made, a problem must be identified. Problem identification is inherently perceptual — people can only notice problems they are looking for or are capable of seeing. Selective perception means that two managers facing the same situation may define the problem completely differently, leading to very different decisions.' },
+    { t:'Perceptual Biases Distort Decisions', b:'The shortcuts we use in judging others — halo effect, stereotyping, fundamental attribution error — all distort our perception of available information and therefore distort our decisions. A manager who stereotypes certain employees as unmotivated may make unfair promotion decisions. Perceptual biases systematically skew decision making in predictable ways.' },
+    { t:'Individual Differences in Perception', b:'People differ in what they attend to, how they organize information, and what meanings they assign. These individual differences in perception lead to different problem definitions, different evaluation of alternatives, and different final choices. Understanding that people perceive things differently is essential for building effective decision-making teams.' },
+    { t:'Social Perception in HR Decisions', b:'In human resource decisions — hiring, appraisal, promotion — social perception plays a critical role. First impressions, physical appearance, and interviewer biases all influence perceptions of candidates and employees. Research shows that many HR decisions are made within the first few minutes of an interview, based on perceptual cues rather than objective data.' },
+    { t:'Improving Perception for Better Decisions', b:'Organizations can improve decision quality by training managers to recognize their perceptual biases, using structured decision-making processes, gathering diverse perspectives, relying on objective data rather than subjective impressions, and building in checks and balances that counteract individual perceptual limitations.' },
+    { t:'Bounded Rationality', b:'Herbert Simon\'s concept of bounded rationality acknowledges that human decision makers have limited cognitive capacity. We cannot process all available information perfectly. Instead, we use simplified mental models shaped by our perceptions. This means decisions are satisficing (good enough) rather than optimizing, which is both realistic and potentially problematic.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 2', q:'Q5. Explain decision making process in organization.',
+  intro:`Decision making is the process of identifying and selecting a course of action to solve a specific problem or take advantage of an opportunity. It is one of the most important activities performed by managers at all levels of an organization. The decision making process follows a logical sequence of steps designed to ensure that decisions are well-informed, carefully considered, and effectively implemented. While the ideal rational model describes how decisions should be made, the reality of organizational decision making is often more complex and less systematic.`,
+  points:[
+    { t:'Step 1 – Identify the Problem', b:'The process begins by recognizing that a decision is needed. A problem exists when a gap occurs between the current state of affairs and the desired state. Accurately identifying the real problem (rather than its symptoms) is crucial. Many organizational failures occur because managers address the wrong problem.' },
+    { t:'Step 2 – Identify Decision Criteria', b:'Once the problem is identified, the decision maker must determine what factors are relevant to the decision. These criteria may include cost, quality, time, risk, and stakeholder impact. Not all criteria are equally important, so they must be weighted according to their relative importance to the decision outcome.' },
+    { t:'Step 3 – Generate Alternatives', b:'The decision maker generates a list of possible solutions. Creativity is important here — the best decision cannot be made if it was never considered as an option. Brainstorming, benchmarking, and consulting experts are all useful techniques for generating a rich set of alternatives.' },
+    { t:'Step 4 – Evaluate Alternatives', b:'Each alternative is evaluated against the decision criteria identified in Step 2. This involves analyzing the strengths and weaknesses of each option, considering trade-offs, and estimating likely outcomes. Quantitative tools like cost-benefit analysis may be used alongside qualitative judgment.' },
+    { t:'Step 5 – Choose the Best Alternative', b:'Based on the evaluation, the decision maker selects the alternative that best meets the decision criteria. In practice, this is often the alternative that best balances multiple competing criteria rather than being perfect on any one dimension. The concept of satisficing — choosing a "good enough" option — is common.' },
+    { t:'Step 6 – Implement and Evaluate', b:'A decision that is not implemented is worthless. Implementation involves communicating the decision, assigning responsibilities, allocating resources, and managing resistance to change. After implementation, the decision maker must evaluate whether the intended outcomes have been achieved and make adjustments if necessary.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 2', q:'Q6. Explain decision making styles.',
+  intro:`People do not all make decisions in the same way. Decision making styles reflect individual differences in how people approach problems, process information, and choose courses of action. Research has identified several distinct decision making styles based on two dimensions — value orientation (task-focused vs. people-focused) and tolerance for ambiguity (low vs. high). Understanding these styles helps managers work more effectively with different people and build more balanced decision making teams.`,
+  points:[
+    { t:'Directive Style', b:'People with a directive style have a low tolerance for ambiguity and are task-oriented. They are efficient, logical, and focused on speed. They make decisions quickly using minimal information. They prefer clear structures and short-term results. While they are decisive and fast, they may overlook important information by not considering enough alternatives.' },
+    { t:'Analytic Style', b:'Analytic decision makers have a high tolerance for ambiguity and are task-oriented. They are careful, systematic, and like to gather and analyze as much information as possible before deciding. They are good at handling novel situations and complex problems. However, they can suffer from analysis paralysis — taking too long to make a decision.' },
+    { t:'Conceptual Style', b:'Conceptual decision makers have a high tolerance for ambiguity and a strong people-orientation. They are creative, visionary, and look at many possibilities with a broad outlook. They are excellent at generating innovative solutions and thinking long-term. However, they can be idealistic and may struggle with implementation and follow-through.' },
+    { t:'Behavioural Style', b:'Behavioural decision makers are people-oriented with a low tolerance for ambiguity. They place heavy emphasis on relationships, feelings, and social acceptance. They prefer discussion and consensus. They are good at building team cohesion but may avoid conflict and tough decisions that could upset others, leading to suboptimal choices.' },
+    { t:'Intuitive vs. Rational', b:'Beyond the four styles above, decision makers can also be characterized by their reliance on intuition versus systematic analysis. Intuitive decision makers rely on gut feelings, experience, and pattern recognition. Rational decision makers follow structured processes. Both have their place — intuition works well in time-pressured, ambiguous situations; rational analysis works better for structured, high-stakes decisions.' },
+    { t:'Applying Decision Styles', b:'Effective managers understand their own dominant decision style and its limitations. They adapt their approach to the situation — using directive style in crises, analytic style for complex technical problems, conceptual style for strategic planning, and behavioural style when building team consensus. Awareness of others\' styles also improves collaborative decision making.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 2', q:'Q7. Explain organizational constraints in decision making.',
+  intro:`Individual decision makers do not operate in a vacuum. They are embedded within organizational systems, cultures, and structures that significantly shape and constrain the decisions they can make. Even the most rational and well-intentioned manager faces organizational constraints that limit the range of alternatives considered, the information available, and the freedom to act. Understanding these constraints is essential for realistic, effective decision making in organizational contexts.`,
+  points:[
+    { t:'Performance Evaluation Criteria', b:'Managers make decisions that look good based on how their performance is evaluated. If a manager is evaluated on short-term profitability, they will make decisions that maximize this metric, even if it harms long-term health. Performance evaluation systems powerfully shape decision making by signaling what the organization values and rewards.' },
+    { t:'Reward Systems', b:'The organizational reward system reinforces certain decisions and discourages others. Decision makers tend to choose options that are rewarded and avoid those that are punished, regardless of what would objectively be best. When reward systems are misaligned with organizational goals, they drive poor decision making throughout the organization.' },
+    { t:'Formal Regulations', b:'Organizations create rules, policies, procedures, and formal regulations that constrain decision making. These formal structures limit the choices available to decision makers and ensure consistency and compliance. While necessary, overly rigid regulations can prevent adaptive responses to novel situations and reduce managerial discretion.' },
+    { t:'System-Imposed Time Constraints', b:'Organizations impose deadlines on decisions. Managers rarely have the luxury of unlimited time to gather information and analyze alternatives. Time pressure forces premature closure on the decision process, leading to less thorough analysis and greater reliance on heuristics and shortcuts rather than comprehensive rational analysis.' },
+    { t:'Historical Precedents', b:'Past decisions constrain current decisions. Organizations develop patterns, traditions, and precedents over time. Decision makers are often reluctant to deviate from past practice, even when circumstances have changed. This commitment to historical precedent can create organizational inertia and make adaptation to change more difficult.' },
+    { t:'Political Considerations', b:'Organizational politics significantly influence decisions. Managers may choose options not because they are the best solution but because they are politically safe, acceptable to powerful stakeholders, or likely to enhance the manager\'s own position. Understanding organizational politics is essential for making and implementing decisions effectively.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 2', q:'Q8. Explain ethics in decision making.',
+  intro:`Ethics refers to the study of moral principles that govern what is right and wrong. In organizational decision making, ethical considerations determine not just what is the most efficient or profitable choice, but what is the right choice. As organizations face increasing scrutiny from stakeholders, regulators, and society, the ethical dimensions of business decisions have become critically important. Unethical decisions can destroy organizational reputation, expose the company to legal liability, and cause real harm to individuals and communities.`,
+  points:[
+    { t:'What is Ethical Decision Making?', b:'Ethical decision making involves systematically considering the moral dimensions of a decision — who will be affected, how they will be affected, and whether the decision is fair, honest, and respectful of the rights and dignity of all stakeholders. It goes beyond legal compliance to ask what is genuinely right, not just what is technically permitted.' },
+    { t:'Utilitarian Criterion', b:'The utilitarian criterion judges a decision by its consequences — the greatest good for the greatest number. A utilitarian decision maker asks: which option produces the most benefit and least harm overall? This approach is practical and quantifiable but can justify harm to minorities if it benefits the majority.' },
+    { t:'Rights Criterion', b:'The rights criterion holds that certain fundamental rights must be respected regardless of consequences. People have rights to privacy, free consent, free speech, and fair treatment. Ethical decisions respect these rights even when violating them might produce better outcomes by utilitarian standards.' },
+    { t:'Justice Criterion', b:'The justice criterion requires that decisions be fair — that benefits and burdens be distributed equitably. This includes distributive justice (fair outcomes), procedural justice (fair processes), and interactional justice (respectful treatment). Organizations that treat employees fairly build trust, commitment, and cooperation.' },
+    { t:'Code of Ethics', b:'Many organizations develop a formal code of ethics — a written document that sets out the ethical principles and values that guide organizational decision making. Codes of ethics signal the organization\'s values, provide guidance for difficult decisions, and create accountability. They are most effective when accompanied by genuine leadership commitment and enforcement.' },
+    { t:'Creating an Ethical Organization', b:'Building an ethical organization requires more than a code of ethics. It requires ethical leadership at all levels, a culture that rewards ethical behaviour and punishes unethical behaviour, open communication channels for raising ethical concerns (whistleblowing), and decision-making processes that systematically incorporate ethical analysis alongside financial and strategic considerations.' }
+  ]
+},
+
+// ── CHAPTER 3 ──────────────────────────────────────────────
+{ type:'chapter', roman:'III', num:'Chapter 03', title:'Personality\n& Attitude', desc:'Theories · Determinants · Traits · Attitude · Job Satisfaction' },
+
+{ type:'question', chap:'Chapter 3', q:'Q1. Explain personality — definition, determinants and theories.',
+  intro:`Personality is the dynamic organization within the individual of those psychophysical systems that determine their unique adjustments to their environment. In simpler terms, personality refers to the sum total of ways in which an individual reacts and interacts with others. It is relatively stable and consistent over time, making it predictable. Understanding personality is crucial in OB because it helps predict how people will behave in various organizational situations — from how they respond to stress to how they lead teams.`,
+  points:[
+    { t:'Definition', b:'Personality is the unique and relatively stable pattern of behaviours, thoughts, and emotions that characterizes a person. Gordon Allport defined it as the dynamic organization within the individual of psychophysical systems that determine characteristic behaviour and thought. It is the totality of individual characteristics that makes one person different from all others.' },
+    { t:'Determinants – Heredity', b:'Heredity refers to factors that are determined at conception — biological, physiological, and psychological makeup inherited from parents. Research on twins raised apart shows strong hereditary influences on personality traits. The heredity approach argues that the ultimate explanation for personality lies in the molecular structure of genes.' },
+    { t:'Determinants – Environment', b:'Environmental factors — culture, family, peer groups, social norms, and experiences — shape personality significantly. The culture in which we are raised determines values, attitudes, and behaviours. Early childhood experiences, parenting styles, and educational experiences leave lasting imprints on personality development.' },
+    { t:'Psychoanalytic Theory (Freud)', b:'Sigmund Freud proposed that personality has three levels — the id (unconscious, pleasure-seeking), the ego (rational mediator between id and reality), and the superego (moral conscience). Personality develops through psychosexual stages. Unresolved conflicts at any stage create lasting personality characteristics. While controversial, Freud\'s theory profoundly influenced psychology.' },
+    { t:'Social Learning Theory (Bandura)', b:'Albert Bandura\'s social learning theory proposes that personality is shaped through observational learning — we learn by watching others, not just through direct experience. Key concepts include modelling (imitating role models), self-efficacy (belief in one\'s ability to succeed), and reciprocal determinism (behaviour, person, and environment mutually influence each other).' },
+    { t:'Big Five Model', b:'The Big Five model (OCEAN) identifies five major personality dimensions: Openness (creativity, curiosity), Conscientiousness (dependability, organization), Extraversion (sociability, assertiveness), Agreeableness (cooperation, trust), and Neuroticism (emotional instability, anxiety). These five factors are considered the most robust and widely validated model of personality in psychology.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 3', q:'Q2. Explain major traits influencing OB.',
+  intro:`While the Big Five provides a comprehensive framework of personality, certain specific personality traits have been found to be particularly relevant for predicting behaviour in organizational settings. These traits influence how employees perform, how they interact with colleagues, how they respond to stress, and how they lead others. Managers who understand these traits can make better hiring, assignment, and development decisions. Research has identified several key personality traits that are especially important in the workplace.`,
+  points:[
+    { t:'Locus of Control', b:'Locus of control refers to the degree to which individuals believe they control their own fate. People with an internal locus of control believe they are responsible for what happens to them. Externals believe their lives are controlled by outside forces. Internals are more satisfied with their jobs, perform better, and show greater initiative — making them valuable in professional roles.' },
+    { t:'Machiavellianism', b:'High-Mach individuals are pragmatic, maintain emotional distance, and believe that ends justify means. They are skilled at manipulation and are effective in situations requiring bargaining skills. High Machs perform better in face-to-face situations where they can manipulate others. They are less effective in highly structured or morally demanding environments.' },
+    { t:'Self-Esteem', b:'Self-esteem is a person\'s degree of liking or disliking of themselves. High self-esteem individuals believe they possess the ability they need to succeed. They take more risks, choose unconventional jobs, and are more satisfied with life. Low self-esteem people are more susceptible to external influence and more dependent on positive feedback from others.' },
+    { t:'Self-Monitoring', b:'Self-monitoring refers to the ability to adjust behaviour to external situational factors. High self-monitors pay careful attention to social cues and adapt their behaviour accordingly. They are more flexible and perform better in managerial roles that require adapting to different audiences. Low self-monitors are more consistent and authentic but less adaptable.' },
+    { t:'Risk-Taking Propensity', b:'People differ in their willingness to take risks. High risk-takers make faster decisions with less information. Low risk-takers take more time and require more information before deciding. The ideal risk-taking level depends on the role — stockbrokers benefit from high risk tolerance while nuclear safety inspectors should have very low tolerance for risk.' },
+    { t:'Type A and Type B Personality', b:'Type A personalities are highly competitive, time-urgent, and aggressive. They work fast, are impatient, and are constantly under self-imposed pressure. Type B personalities are relaxed, easy-going, and take their time. Type A individuals are more productive but also more prone to stress and cardiovascular problems. Type B individuals may be more creative and thoughtful in their approach.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 3', q:'Q3. Explain attitude — definition, formation, types and functions.',
+  intro:`An attitude is a learned predisposition to respond in a consistently favourable or unfavourable manner with respect to a given object, person, group, issue, or event. Attitudes are not the same as behaviour, but they strongly influence behaviour. They are learned rather than inherited, relatively stable once formed, and evaluative in nature — they involve a positive or negative reaction. In organizational contexts, employee attitudes towards their job, colleagues, and organization have a profound impact on performance, turnover, and organizational effectiveness.`,
+  points:[
+    { t:'Definition and Components', b:'Attitudes have three components. The cognitive component is the belief or knowledge about the attitude object ("My job is interesting"). The affective component is the emotional feeling about the object ("I love my job"). The behavioural component is the intention to act in a certain way ("I will work hard at my job"). These three components are typically consistent with each other.' },
+    { t:'Formation of Attitudes', b:'Attitudes are formed through direct experience with the attitude object, through classical and operant conditioning, and through social learning — observing the attitudes of parents, peers, and role models. Early life experiences have the most lasting influence. In organizations, attitudes are also shaped by how fairly employees believe they are treated.' },
+    { t:'Types – Job Satisfaction', b:'Job satisfaction is the positive feeling about a job resulting from an evaluation of its characteristics. It reflects an employee\'s overall evaluation of their job — pay, work itself, supervision, colleagues, and advancement opportunities. Satisfied employees tend to perform better, have lower absenteeism, and are less likely to leave the organization.' },
+    { t:'Types – Organizational Commitment', b:'Organizational commitment is the degree to which an employee identifies with the organization and its goals and wishes to maintain membership. It has three components — affective (emotional attachment), continuance (cost of leaving), and normative (obligation to stay). High commitment leads to lower turnover, higher performance, and greater organizational citizenship behaviour.' },
+    { t:'Types – Job Involvement', b:'Job involvement measures the degree to which a person identifies with their job and considers their perceived performance level important to self-worth. High job involvement leads to lower absenteeism and resignations. Employees with high job involvement are more engaged, put in more effort, and are more resistant to burnout.' },
+    { t:'Functions of Attitudes', b:'Attitudes serve four functions. The utilitarian function — attitudes help maximize rewards and minimize punishments. The knowledge function — attitudes provide a framework for understanding the world. The value-expressive function — attitudes express core values and self-concept. The ego-defensive function — attitudes protect self-esteem from threatening information.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 3', q:'Q4. Explain ways of changing attitude.',
+  intro:`While attitudes are relatively stable once formed, they are not immutable. Attitude change is possible and is an important goal for organizations that want to improve employee satisfaction, commitment, and performance. Attitude change can occur through persuasion, experience, and organizational interventions. Understanding how attitudes change — and the barriers to change — is important for managers who want to build a more positive and productive work environment.`,
+  points:[
+    { t:'Providing New Information', b:'One of the most direct ways to change an attitude is to provide new information that contradicts the existing belief component. If an employee has a negative attitude toward a new technology because they believe it will eliminate jobs, providing clear evidence that it will actually create new opportunities can shift the cognitive component and thereby change the overall attitude.' },
+    { t:'Cognitive Dissonance', b:'Leon Festinger\'s cognitive dissonance theory proposes that we experience psychological discomfort when we hold two conflicting attitudes or when our behaviour contradicts our attitudes. To reduce this discomfort, we change either our behaviour or our attitude. Managers can use this principle by helping employees recognize inconsistencies between their attitudes and desired behaviours.' },
+    { t:'Persuasion', b:'Persuasion involves actively attempting to change attitudes through communication. The effectiveness of persuasion depends on the credibility of the source, the strength and quality of the message, the characteristics of the audience, and the communication channel used. Fear appeals, two-sided arguments, and personal relevance all enhance persuasive effectiveness.' },
+    { t:'Group Influence', b:'People are strongly influenced by the attitudes of their reference groups — the social groups they belong to or aspire to belong to. If an employee\'s work group develops a negative attitude toward management, individual members are likely to adopt the same attitude to fit in. Conversely, positive group norms and attitudes can powerfully shift individual attitudes.' },
+    { t:'Direct Experience', b:'Direct, positive experience with the attitude object is one of the most powerful ways to change attitudes. An employee who has a negative attitude toward teamwork may change their view after experiencing the success and camaraderie of a well-functioning team. Providing positive experiences through job redesign, training, and team development can effectively shift attitudes.' },
+    { t:'Incentives and Behaviour Change', b:'Sometimes the most effective approach is to change behaviour first and let attitude change follow. By providing incentives for new behaviours (like using new technology or collaborating across departments), managers can induce behaviour change. When people behave differently, cognitive dissonance often leads them to change their attitude to align with their new behaviour.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 3', q:'Q5. Write short note on Job Satisfaction.',
+  intro:`Job satisfaction is defined as a positive feeling about one's job resulting from an evaluation of the job's characteristics. It is a complex attitude involving how well the job meets an employee's expectations and needs across multiple dimensions. Job satisfaction is one of the most extensively studied variables in OB because of its links to performance, absenteeism, turnover, and organizational citizenship behaviour. While satisfied employees are not always high performers, widespread job dissatisfaction is a warning sign of serious organizational problems.`,
+  points:[
+    { t:'Measuring Job Satisfaction', b:'Job satisfaction is typically measured using self-report surveys. The Minnesota Satisfaction Questionnaire (MSQ) and the Job Descriptive Index (JDI) are widely used instruments. The single global rating method asks employees to rate overall satisfaction, while the summation score adds ratings across multiple job facets including pay, supervision, and the work itself.' },
+    { t:'Causes of Job Satisfaction', b:'Key determinants of job satisfaction include mentally challenging work (that uses skills and abilities), equitable rewards (pay and promotions perceived as fair), supportive working conditions, supportive colleagues (social support and respect), and personality-job fit (a match between the person\'s character and the job\'s requirements).' },
+    { t:'Effects on Performance', b:'The relationship between satisfaction and performance is complex. Happy workers are not necessarily more productive, but research shows a modest positive correlation. The relationship is stronger when performance is intrinsically rewarding and when employees have freedom to choose their work methods. At the organizational level, companies with more satisfied employees tend to be more effective.' },
+    { t:'Effects on Absenteeism', b:'There is a consistent negative relationship between job satisfaction and absenteeism — less satisfied employees tend to be absent more often. However, the relationship is not strong because other factors (sick days, organizational norms, union agreements) also determine absence. Organizations with more satisfied employees have lower absenteeism rates.' },
+    { t:'Effects on Turnover', b:'Job satisfaction is one of the strongest predictors of voluntary turnover. Dissatisfied employees are significantly more likely to leave the organization. Since recruitment, selection, and training are expensive, organizations have strong financial incentives to maintain high levels of job satisfaction to reduce costly employee turnover.' },
+    { t:'Expressing Dissatisfaction', b:'Employees express job dissatisfaction in four ways: Exit (leaving), Voice (actively suggesting improvements), Loyalty (passively waiting for improvement), and Neglect (allowing conditions to worsen). Organizations should create safe channels for employees to express Voice, as it is constructive and prevents exit. Ignoring dissatisfaction leads to neglect and ultimately exit.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 3', q:'Q6. Write short note on Organizational Commitment.',
+  intro:`Organizational commitment is the degree to which an employee identifies with a particular organization and its goals, and wishes to maintain membership in the organization. It goes beyond job satisfaction — a satisfied employee may still be willing to leave for a better offer, while a committed employee feels a strong bond with the organization itself. In the modern workplace, building organizational commitment is a major challenge because employees have more options, less job security, and different expectations than previous generations.`,
+  points:[
+    { t:'Affective Commitment', b:'Affective commitment is the emotional attachment an employee has to the organization. Employees with high affective commitment stay because they want to — they genuinely care about the organization and feel a strong sense of belonging. This is the most powerful form of commitment and is associated with the highest levels of performance and organizational citizenship behaviour.' },
+    { t:'Continuance Commitment', b:'Continuance commitment is based on the perceived costs of leaving the organization. Employees stay because they feel they cannot afford to leave — they have too much invested (pension, seniority) or have too few alternatives. While continuance commitment reduces turnover, it does not necessarily lead to high performance. Employees who stay only because they cannot leave may be disengaged.' },
+    { t:'Normative Commitment', b:'Normative commitment reflects an employee\'s sense of obligation to stay with the organization — they feel they should stay because it is the right thing to do, perhaps because the organization invested in their training or supported them through difficulties. It is driven by feelings of duty and loyalty rather than desire or necessity.' },
+    { t:'Factors Building Commitment', b:'Organizational commitment is built through fair treatment, involving employees in decision making, providing clear roles and goals, offering development opportunities, creating a positive culture, and demonstrating genuine care for employee well-being. Leadership quality is one of the strongest drivers — employees are committed to organizations with leaders they trust and respect.' },
+    { t:'Commitment and Performance', b:'Research consistently shows that high organizational commitment is associated with lower turnover, lower absenteeism, higher job performance, and greater organizational citizenship behaviour. Committed employees go beyond their formal job requirements, volunteer for extra tasks, and promote the organization positively to outsiders.' },
+    { t:'Commitment in the Modern Workplace', b:'The nature of organizational commitment is changing. Downsizing, temporary contracts, and the gig economy have made many employees less committed to any single organization. Organizations must actively build commitment through meaningful work, development opportunities, inclusive cultures, and authentic leadership rather than assuming it will develop naturally.' }
+  ]
+},
+
+// ── CHAPTER 4 ──────────────────────────────────────────────
+{ type:'chapter', roman:'IV', num:'Chapter 04', title:'Motivation', desc:'Concept · Maslow · Herzberg · McClelland · Strategies' },
+
+{ type:'question', chap:'Chapter 4', q:'Q1. Explain concept and importance of motivation.',
+  intro:`Motivation is defined as the processes that account for an individual's intensity, direction, and persistence of effort toward attaining a goal. It is the force that initiates, guides, and maintains goal-oriented behaviour. In organizational contexts, motivation explains why some employees consistently put in maximum effort while others do the minimum required. Understanding motivation is one of the most important and challenging tasks for managers, as it directly drives performance, productivity, and organizational success.`,
+  points:[
+    { t:'Definition and Components', b:'Motivation has three key components. Intensity refers to how hard a person tries — the sheer amount of effort. Direction refers to where the effort is focused — whether it is directed toward organizational goals or away from them. Persistence refers to how long a person maintains their effort despite obstacles and setbacks. All three components must be present for effective motivation.' },
+    { t:'Intrinsic vs. Extrinsic Motivation', b:'Intrinsic motivation comes from within the individual — the task itself is rewarding. Employees who are intrinsically motivated work because the work is interesting, challenging, and personally meaningful. Extrinsic motivation comes from external rewards like pay, promotions, and recognition. Both types are important, though research suggests intrinsic motivation leads to higher quality and more creative work.' },
+    { t:'Importance – Performance', b:'Motivation is directly linked to performance. The classic formula — Performance = Ability × Motivation × Opportunity — highlights that even highly skilled employees will underperform without motivation. Organizations with highly motivated employees consistently outperform those with less motivated ones, in terms of productivity, quality, customer service, and innovation.' },
+    { t:'Importance – Retention', b:'Motivated employees are more satisfied with their work and are less likely to leave the organization. High turnover is extremely costly — recruiting, selecting, and training a replacement can cost one to three times the annual salary of the departing employee. Keeping employees motivated is therefore a major component of any talent retention strategy.' },
+    { t:'Importance – Organizational Culture', b:'Motivation is contagious. When managers create an environment where most employees are energized and engaged, that enthusiasm becomes part of the organizational culture. High-motivation cultures attract talented people, drive innovation, and create virtuous cycles of performance and recognition that sustain the organization\'s competitive advantage.' },
+    { t:'Motivational Drives', b:'David McClelland identified three fundamental motivational drives — the need for achievement (nAch), the need for affiliation (nAff), and the need for power (nPow). All individuals have these drives to varying degrees. Understanding which drive dominates in each employee allows managers to assign tasks and roles that maximize natural motivation and engagement.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 4', q:'Q2. Explain Maslow\'s hierarchy of needs.',
+  intro:`Abraham Maslow proposed one of the most famous and influential theories of human motivation. In his 1943 paper, Maslow proposed that human needs can be arranged in a hierarchical pyramid of five levels. People are motivated to satisfy lower-level needs first, and only once those needs are reasonably satisfied do higher-level needs become motivating. While Maslow's theory has been criticized for lack of empirical support, it remains a widely used and intuitively appealing framework for understanding employee motivation.`,
+  points:[
+    { t:'Physiological Needs', b:'At the base of the hierarchy are physiological needs — the most basic survival requirements: food, water, shelter, sleep, and clothing. In organizational contexts, these are satisfied primarily through adequate wages and a safe, comfortable working environment. Until these fundamental survival needs are met, no other needs will motivate behaviour.' },
+    { t:'Safety Needs', b:'Once physiological needs are satisfied, safety and security needs become dominant. These include physical safety, job security, financial security, health, and freedom from fear. Organizations address these through stable employment, safe working conditions, insurance, pension plans, and clear rules and procedures that provide predictability and security.' },
+    { t:'Social (Belongingness) Needs', b:'Social needs — love, belonging, friendship, and acceptance — emerge next. Humans are social beings who need to feel part of a group. In the workplace, these needs are met through positive relationships with colleagues, supportive teams, mentoring relationships, and a sense of community and belonging within the organization.' },
+    { t:'Esteem Needs', b:'Esteem needs include self-esteem (personal achievement, mastery, independence) and the desire for reputation and prestige (status, recognition from others). Organizations satisfy these through recognition programs, promotions, titles, performance feedback, challenging assignments, and creating opportunities for employees to demonstrate their competence.' },
+    { t:'Self-Actualization Needs', b:'At the top of the hierarchy is self-actualization — the need to reach one\'s full potential and become everything one is capable of becoming. In organizational terms, this means doing work that is deeply challenging, meaningful, and aligned with one\'s values and talents. Organizations support self-actualization through autonomy, creative challenges, and career development opportunities.' },
+    { t:'Application in OB', b:'Maslow\'s theory suggests that managers must first identify where each employee sits in the hierarchy and then address needs at that level. A new employee worried about job security (safety needs) cannot be motivated by recognition or challenging work until their security concerns are addressed. The theory highlights that motivation is individual and contextual.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 4', q:'Q3. Explain Herzberg\'s two factor theory.',
+  intro:`Frederick Herzberg proposed his Two-Factor Theory (also called the Motivation-Hygiene Theory) based on research asking employees what made them feel exceptionally good or bad about their jobs. His surprising finding was that the factors that caused satisfaction were entirely different from those that caused dissatisfaction. Herzberg concluded that the opposite of job satisfaction is not dissatisfaction but rather no satisfaction — and the opposite of dissatisfaction is not satisfaction but rather no dissatisfaction. This has profound implications for how organizations motivate employees.`,
+  points:[
+    { t:'Hygiene Factors', b:'Hygiene factors (also called maintenance factors) are the conditions surrounding the job rather than the job itself. They include company policy, supervision quality, salary, working conditions, job security, interpersonal relationships, and status. When these factors are inadequate, they cause dissatisfaction. But when they are present, they only prevent dissatisfaction — they do not actively motivate employees to perform better.' },
+    { t:'Motivating Factors', b:'Motivating factors (also called satisfiers) are intrinsic to the work itself. They include achievement, recognition for achievement, the work itself, responsibility, advancement, and personal growth. When present, these factors actively motivate employees and create genuine job satisfaction. Their absence does not cause dissatisfaction — it just means the job is not motivating.' },
+    { t:'Key Insight', b:'Herzberg\'s key insight is that salary, benefits, and working conditions — the factors most managers focus on — only prevent dissatisfaction. They cannot create positive motivation. To truly motivate employees, managers must enrich the job itself by providing opportunities for achievement, recognition, responsibility, and growth. This insight gave birth to the concept of job enrichment.' },
+    { t:'Job Enrichment', b:'Based on his theory, Herzberg advocated job enrichment — redesigning jobs to give employees more responsibility, challenge, and opportunity for growth and achievement. Job enrichment involves removing controls, increasing accountability, giving complete units of work, granting additional authority, providing direct feedback, and introducing new challenging tasks.' },
+    { t:'Criticisms', b:'Herzberg\'s theory has been criticized on several grounds. The methodology (critical incidents) may create self-serving bias — people attribute success to themselves and failure to external factors. The theory assumes a universal relationship between job factors and motivation, ignoring individual differences. Not all employees seek the same motivators.' },
+    { t:'Application', b:'Despite criticisms, Herzberg\'s theory remains highly influential. It reminds managers that throwing money at motivation problems is insufficient. To truly engage employees, organizations must focus on making the work itself meaningful, challenging, and rewarding — through job design, empowerment, recognition, and development opportunities that speak to intrinsic motivation.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 4', q:'Q4. Explain McClelland\'s theory.',
+  intro:`David McClelland's Acquired Needs Theory proposes that three fundamental needs drive human motivation in organizational settings — the need for achievement, the need for affiliation, and the need for power. Unlike Maslow who proposed universal hierarchical needs, McClelland argued that these needs are learned (acquired) through life experiences and vary significantly across individuals. Identifying the dominant need of each employee allows managers to design roles, tasks, and environments that match and maximize individual motivation.`,
+  points:[
+    { t:'Need for Achievement (nAch)', b:'The need for achievement is a drive to excel, to accomplish something difficult, to master complex tasks, and to surpass others. High achievers prefer tasks with a moderate degree of difficulty (challenging but achievable), immediate and clear feedback on performance, and personal responsibility for outcomes. They avoid extremely easy tasks (no challenge) and extremely difficult ones (no chance of success).' },
+    { t:'Characteristics of High Achievers', b:'People with high nAch are results-oriented, persistent, innovative, and prefer to work alone or with other high achievers rather than close friends. They are excellent entrepreneurs and individual contributors but are often poor managers because they focus too much on personal achievement and too little on developing and supporting their team members.' },
+    { t:'Need for Affiliation (nAff)', b:'The need for affiliation is the desire for friendly, close interpersonal relationships and avoiding conflict. High-affiliation people prefer cooperative over competitive situations, want to be liked, and perform well in social and service roles. They are poor decision makers when decisions might upset others. They thrive in team-oriented, harmonious work environments.' },
+    { t:'Need for Power (nPow)', b:'The need for power is the need to influence and control others and to have impact on the environment. There are two types — socialized power (using power to achieve organizational goals) and personalized power (using power for personal gain). Effective managers tend to have high socialized power need, moderate achievement need, and low affiliation need.' },
+    { t:'Identifying Dominant Needs', b:'McClelland used the Thematic Apperception Test (TAT) — a projective test where subjects tell stories about ambiguous pictures — to measure these needs. The stories reveal dominant motivational themes. While the TAT is complex to administer, managers can identify dominant needs through observation, interview questions, and analysis of past behaviours and preferences.' },
+    { t:'Managerial Application', b:'McClelland\'s theory has direct practical applications. High achievers should be given challenging projects with clear goals and feedback. High affiliators work best in team environments with harmonious relationships. High power needs can be channeled productively through leadership roles and influence opportunities. Matching jobs to dominant needs dramatically increases motivation and performance.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 4', q:'Q5. Explain motivational strategies — how managers motivate employees.',
+  intro:`Understanding motivation theories is only useful if managers can translate that understanding into practical strategies that actually motivate their employees. Effective motivation requires a multi-faceted approach — no single strategy works for all employees in all situations. The most effective managers recognize that motivation is personal, contextual, and dynamic. They combine structural approaches (job design, reward systems) with relational approaches (recognition, support) and developmental approaches (growth opportunities) to create genuinely motivating work environments.`,
+  points:[
+    { t:'Goal Setting', b:'Goal setting is one of the most powerful and well-validated motivational strategies. Edwin Locke\'s research shows that specific, difficult goals lead to higher performance than vague or easy goals. Goals motivate by directing attention, mobilizing effort, sustaining persistence, and encouraging strategy development. Goals should be SMART — Specific, Measurable, Achievable, Relevant, and Time-bound.' },
+    { t:'Job Enrichment', b:'Job enrichment redesigns work to include greater skill variety, task identity, task significance, autonomy, and feedback. The Job Characteristics Model (Hackman & Oldham) shows that enriched jobs create experienced meaningfulness, responsibility, and knowledge of results, which lead to high motivation, performance, and satisfaction. Managers can enrich jobs by delegating more authority and expanding responsibilities.' },
+    { t:'Recognition and Reward', b:'Recognizing and rewarding good performance is a fundamental motivational strategy. Recognition satisfies esteem needs and reinforces desired behaviours. Rewards must be tied to performance, perceived as fair, valued by the recipient, and timely. Both financial rewards (bonuses, raises) and non-financial rewards (public recognition, meaningful assignments) are important.' },
+    { t:'Employee Involvement', b:'Involving employees in decisions that affect their work increases commitment, satisfaction, and motivation. Participative management, self-managed teams, and quality circles all give employees a voice in how their work is structured and performed. When employees feel ownership over their work and decisions, they are far more motivated to make those decisions succeed.' },
+    { t:'Flexible Work Arrangements', b:'Flexible work options — flextime, compressed workweeks, remote work, and job sharing — give employees greater control over when and where they work. This control satisfies autonomy needs and helps employees balance work with personal responsibilities. Research shows that flexible arrangements consistently increase job satisfaction, reduce absenteeism, and improve retention.' },
+    { t:'Training and Development', b:'Providing employees with opportunities to learn new skills, take on new challenges, and advance their careers is a powerful long-term motivational strategy. Development opportunities signal that the organization values the employee, satisfy self-actualization needs, and build competence and confidence. Organizations that invest in employee development create loyal, high-performing workforces.' }
+  ]
+},
+
+// ── CHAPTER 5 ──────────────────────────────────────────────
+{ type:'chapter', roman:'V', num:'Chapter 05', title:'Stress', desc:'Concept · Model · Sources · Effects · Coping Strategies' },
+
+{ type:'question', chap:'Chapter 5', q:'Q1. Explain concept and model of stress.',
+  intro:`Stress is a dynamic condition in which an individual is confronted with an opportunity, demand, or resource related to what the individual desires and for which the outcome is perceived to be both uncertain and important. Work-related stress is one of the most widespread and costly issues facing modern organizations. It negatively affects employee health, performance, and well-being, and costs organizations billions in healthcare, absenteeism, and lost productivity each year. Understanding the concept and model of stress is the first step in managing it effectively.`,
+  points:[
+    { t:'Definition of Stress', b:'Stress is the physiological and psychological response to environmental demands that exceed a person\'s adaptive capacity. Hans Selye first described stress as the General Adaptation Syndrome — a three-stage biological response to threat. Stress is not inherently negative — moderate stress can enhance performance and motivation. It becomes problematic when it is chronic, excessive, or beyond the individual\'s coping resources.' },
+    { t:'Eustress vs. Distress', b:'Eustress is positive stress — the stimulating, energizing feeling that comes from challenges and exciting opportunities. It motivates performance and enhances creativity. Distress is negative stress — the harmful, debilitating strain that comes from excessive or uncontrollable demands. The goal is not to eliminate stress but to maintain it at an optimal level that enhances rather than impairs performance.' },
+    { t:'The Stress Model', b:'The stress process model identifies three components. Stressors are the environmental demands that trigger a stress response. These may be role demands, interpersonal pressures, or organizational factors. Stress is the internal experience — physiological, psychological, and behavioural responses. Outcomes are the consequences — both short-term (tension, anxiety) and long-term (burnout, illness).' },
+    { t:'Role of Perception', b:'Perception plays a crucial role in stress. The same objective situation can be stressful for one person and not for another, depending on how it is perceived. If an employee perceives a tight deadline as exciting and manageable, they experience eustress. If they perceive it as threatening and overwhelming, they experience distress. Managing stress often involves changing perception.' },
+    { t:'Individual Differences', b:'People differ significantly in their vulnerability to stress. Factors that moderate the stress experience include personality (Type A vs. Type B), locus of control, social support, hardiness, and resilience. Type A personalities are more prone to stress-related health problems. Internal locus of control and strong social support reduce the negative effects of stress.' },
+    { t:'Burnout', b:'Burnout is a state of chronic stress that leads to physical and emotional exhaustion, cynicism and detachment, and feelings of ineffectiveness and lack of accomplishment. It is particularly common in helping professions (nursing, teaching, social work) and high-pressure business environments. Burnout is distinct from everyday stress — it is a cumulative process that develops over months or years of sustained overload.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 5', q:'Q2. Explain sources and effects of stress.',
+  intro:`Stress does not arise from a single source — it results from a complex interaction of environmental demands, individual characteristics, and situational factors. In organizational settings, the sources of stress are numerous and varied, ranging from the design of individual jobs to interpersonal relationships, organizational culture, and life outside work. Understanding these sources is essential for designing effective prevention and management strategies. The effects of unmanaged stress are wide-ranging and serious, affecting physical health, mental well-being, and organizational performance.`,
+  points:[
+    { t:'Task Demands', b:'Task demands relate to the job itself — work overload (too much to do in too little time), work underload (too little challenge), time pressure, ambiguity about what is expected, and the physical demands of the work environment. Jobs that are inherently dangerous, physically demanding, or require constant vigilance create significant physiological and psychological stress.' },
+    { t:'Role Demands', b:'Role conflict occurs when competing demands are placed on the employee — for example, when a manager\'s boss and client have conflicting expectations. Role ambiguity occurs when the employee is not clear about what their role requires. Both role conflict and ambiguity are major sources of workplace stress and have been strongly linked to reduced performance and job satisfaction.' },
+    { t:'Interpersonal Demands', b:'Poor relationships with supervisors, colleagues, or subordinates create significant stress. Workplace bullying, harassment, and incivility are increasingly recognized as serious stressors with profound effects on mental health. Lack of social support at work amplifies the impact of other stressors, while strong supportive relationships buffer the harmful effects of stress.' },
+    { t:'Organizational Factors', b:'Organizational structure, culture, leadership style, and change all contribute to stress. High bureaucracy, poor communication, organizational politics, rapid change, and job insecurity are common organizational stressors. Organizations undergoing restructuring, mergers, or technological change create particular stress as employees face uncertainty about their future.' },
+    { t:'Effects on Physical Health', b:'Chronic stress has serious physical health consequences. It is linked to cardiovascular disease, hypertension, diabetes, immune suppression, gastrointestinal disorders, musculoskeletal problems, and increased susceptibility to infections. The physiological stress response — the release of cortisol and adrenaline — is designed for short-term emergencies, not chronic activation.' },
+    { t:'Effects on Mental Health and Performance', b:'Psychologically, chronic stress leads to anxiety, depression, irritability, difficulty concentrating, memory impairment, burnout, and reduced job satisfaction. At the performance level, stress leads to increased absenteeism, presenteeism (being physically present but mentally absent), errors, accidents, poor decision making, and interpersonal conflicts.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 5', q:'Q3. Explain individual coping strategies.',
+  intro:`Coping refers to the cognitive and behavioural efforts made to master, tolerate, or reduce the demands of a stressful situation. Individual coping strategies are actions that individuals can take on their own to manage the stress they experience. These strategies vary in their effectiveness and their focus — some address the source of stress directly (problem-focused coping), while others address the emotional response to stress (emotion-focused coping). Building a strong personal repertoire of coping strategies is essential for maintaining health and performance in demanding work environments.`,
+  points:[
+    { t:'Time Management', b:'Poor time management is both a source and an amplifier of stress. Effective time management — prioritizing tasks, setting realistic goals, planning ahead, delegating appropriately, and avoiding procrastination — reduces the experience of overload and urgency. Tools like time logs, priority matrices, and structured planning help individuals manage their time more effectively, reducing stress.' },
+    { t:'Physical Exercise', b:'Regular physical exercise is one of the most effective stress management strategies available. Exercise releases endorphins, reduces cortisol and adrenaline, improves sleep quality, enhances mood, and builds physical resilience. Even moderate exercise — 30 minutes of brisk walking most days — can significantly reduce the physiological and psychological effects of workplace stress.' },
+    { t:'Relaxation Techniques', b:'Relaxation techniques — including deep breathing, progressive muscle relaxation, meditation, mindfulness, and yoga — activate the parasympathetic nervous system, counteracting the physiological stress response. Regular practice of these techniques reduces baseline stress levels, improves emotional regulation, and builds resilience to future stressors.' },
+    { t:'Social Support', b:'Strong social support networks — friends, family, colleagues, and mentors — buffer the effects of stress. Talking through problems, receiving practical help, and feeling understood and valued all reduce the experience of stress. Building strong relationships at work and in personal life is one of the most important investments in stress resilience.' },
+    { t:'Cognitive Reappraisal', b:'Cognitive reappraisal involves changing the way one thinks about a stressful situation — reframing it as a challenge rather than a threat, focusing on what can be controlled rather than what cannot, and finding positive meaning in adversity. This evidence-based strategy is central to cognitive-behavioural therapy and is highly effective in reducing the emotional impact of stressors.' },
+    { t:'Work-Life Balance', b:'Maintaining a healthy balance between work demands and personal life is essential for long-term well-being. This includes setting firm boundaries between work and personal time, taking vacations and breaks, pursuing hobbies and interests outside work, and investing in relationships and activities that provide joy, rest, and recovery from work demands.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 5', q:'Q4. Explain organizational approaches to managing stress.',
+  intro:`While individual coping strategies are important, organizations have a responsibility to address workplace stress at its source rather than simply helping employees cope with preventable stressors. Organizational stress management programs are more effective than individual approaches alone because they address the root causes — job design, workload, management practices, and organizational culture. Organizations that proactively manage stress see returns in reduced absenteeism, lower healthcare costs, higher engagement, and improved performance.`,
+  points:[
+    { t:'Improved Selection and Placement', b:'Matching individuals to jobs that fit their skills, abilities, and personality reduces the stress of role misfit. Realistic job previews during recruitment ensure that candidates have accurate expectations, reducing the stress of unmet expectations. Placing employees in roles that align with their strengths and interests reduces chronic stress from constant struggle.' },
+    { t:'Goal Setting and Role Clarity', b:'Clearly defined goals, explicit role expectations, and open communication about job requirements significantly reduce role ambiguity and role conflict — two of the most potent workplace stressors. Regular check-ins between managers and employees to clarify expectations and priorities prevent the buildup of stress from uncertainty and confusion.' },
+    { t:'Job Redesign', b:'Redesigning overly demanding or monotonous jobs reduces stress at its source. Adding more control and autonomy over work methods and schedules, varying tasks, reducing unnecessary surveillance, and ensuring workloads are manageable all directly address the job-related sources of stress. The job demands-resources model provides a useful framework for this redesign.' },
+    { t:'Employee Involvement', b:'Involving employees in decisions that affect their work increases their sense of control — one of the most powerful buffers against stress. Participative management, self-managed teams, and open communication reduce the helplessness and powerlessness that fuel chronic stress. When employees feel they have agency over their work situation, they experience less distress.' },
+    { t:'Wellness Programs', b:'Employee wellness programs provide resources and support for physical and mental health — gym facilities, healthy food options, mindfulness training, counselling services, and Employee Assistance Programs (EAPs). EAPs offer confidential counselling, financial advice, and mental health support. Well-designed wellness programs demonstrate organizational care and reduce the health costs of chronic stress.' },
+    { t:'Supportive Organizational Culture', b:'Creating a culture where stress is acknowledged rather than stigmatized, where reasonable workloads are the norm, where people are treated with respect and dignity, and where work-life balance is actively supported reduces chronic organizational stress. Leadership modelling of healthy work habits, open communication, and genuine care for employee well-being are the foundations of a low-stress culture.' }
+  ]
+},
+
+// ── CHAPTER 6 ──────────────────────────────────────────────
+{ type:'chapter', roman:'VI', num:'Chapter 06', title:'Group &\nTeam', desc:'Behaviour · Cohesiveness · Decision Making · Team Types · Life Cycle' },
+
+{ type:'question', chap:'Chapter 6', q:'Q1. Explain group — definition, behaviour and performance implications.',
+  intro:`A group is defined as two or more individuals, interacting and interdependent, who have come together to achieve particular objectives. Groups are the fundamental building blocks of organizations. Understanding how groups form, how they develop norms and roles, and how they influence individual behaviour is essential for managing organizational performance. Groups can either enhance or impair individual performance, and the difference depends on factors like group composition, norms, cohesiveness, and the nature of the task.`,
+  points:[
+    { t:'Types of Groups', b:'Formal groups are created by the organization for specific purposes — command groups (boss and subordinates), task forces, and committees. Informal groups form naturally around common interests, friendships, or shared concerns. Both types powerfully influence behaviour. Informal groups can reinforce or undermine formal organizational norms, making them particularly important for managers to understand.' },
+    { t:'Stages of Group Development', b:'Bruce Tuckman\'s model identifies five stages of group development: Forming (orientation, testing), Storming (conflict, resistance), Norming (cohesion, role clarity), Performing (task achievement, high collaboration), and Adjourning (dissolution). Groups rarely progress smoothly through these stages — they often regress when membership changes or new challenges arise.' },
+    { t:'Group Norms', b:'Norms are acceptable standards of behaviour shared by group members. They define what is appropriate and inappropriate within the group. Norms develop through explicit statements, critical events, primacy (first behaviours set precedents), and carryover from other situations. Norms can significantly help or hurt performance depending on whether they support or undermine organizational goals.' },
+    { t:'Group Roles', b:'Every group develops a set of expected behaviours for each position within it. Task roles (initiating, information seeking, summarizing) focus on accomplishing the group\'s work. Maintenance roles (encouraging, harmonizing, gatekeeping) support positive group relationships. Role conflict — when multiple roles are incompatible — creates individual stress and reduces group effectiveness.' },
+    { t:'Social Loafing', b:'Social loafing is the tendency for individuals to put in less effort when working in a group than when working alone. This occurs because individual contributions become less identifiable, responsibility is diffused, and free-riding on others\' effort becomes possible. Social loafing can be reduced by making individual contributions identifiable, keeping groups small, and increasing task significance.' },
+    { t:'Group Performance Implications', b:'Groups can outperform individuals on complex tasks requiring diverse skills and knowledge, but can also underperform on tasks requiring speed and individual accountability. Groupthink (pressure to conform) and group polarization (shifting to more extreme positions) are particular risks in cohesive groups. Managers must balance group benefits against these performance risks.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 6', q:'Q2. Explain group cohesiveness, determinants and productivity.',
+  intro:`Group cohesiveness is the degree to which group members are attracted to each other and are motivated to stay in the group. A cohesive group is one where members feel a strong sense of unity, identity, and belonging — where "we" matters more than "I." Cohesiveness has significant implications for group behaviour and performance, and its relationship with productivity is more complex than it might initially appear. Cohesion can be a powerful force for good or a dangerous driver of poor performance, depending on the group's performance norms.`,
+  points:[
+    { t:'Definition of Cohesiveness', b:'Cohesiveness is the total field of forces causing members to remain in the group. It reflects the strength of bonds between members, their identification with the group, and the degree to which they value group membership. Highly cohesive groups have members who are committed to each other and to the group\'s goals, and who communicate openly and honestly.' },
+    { t:'Determinants of Cohesiveness', b:'Several factors determine group cohesiveness: time spent together (proximity), severity of initiation (shared difficult experiences), small group size (easier to build close relationships), external threats (common enemies unite groups), previous successes (track record builds confidence and pride), homogeneity (similar backgrounds and values facilitate bonding), and management isolation (being set apart from other groups).' },
+    { t:'Cohesiveness and Productivity', b:'The relationship between cohesiveness and productivity depends on performance norms. If a cohesive group has high performance norms (members are committed to excellent work), cohesiveness and productivity are both high. If a cohesive group has low performance norms (members have settled for mediocrity), cohesiveness is high but productivity is low. Non-cohesive groups with high performance norms produce moderate results.' },
+    { t:'Benefits of Cohesiveness', b:'High cohesiveness offers many organizational benefits: better communication (members are more open and honest), higher morale and satisfaction, lower absenteeism and turnover, stronger mutual support during challenges, greater coordination, and more effective implementation of group decisions. Members of cohesive groups are also more resilient in the face of setbacks.' },
+    { t:'Risks of Cohesiveness', b:'Excessive cohesiveness can lead to groupthink — a phenomenon where the desire for harmony overrides realistic appraisal of alternatives. Groupthink leads to poor decisions, suppression of dissent, illusion of invulnerability, and incomplete consideration of alternatives. The Bay of Pigs invasion and the Challenger disaster are classic examples of groupthink in action.' },
+    { t:'Building Cohesiveness', b:'Managers can build healthy group cohesiveness by creating shared goals and challenges, celebrating group successes, ensuring equitable treatment of all members, facilitating social interaction and team-building, keeping group size small enough for genuine relationships, providing a clear and meaningful group identity, and shielding the group from unnecessary external interruptions.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 6', q:'Q3. Explain group decision making — techniques and problems.',
+  intro:`One of the primary reasons organizations use groups is for decision making. The rationale is that groups can bring together diverse perspectives, more information, and complementary skills that lead to better decisions than any individual working alone. However, group decision making also has significant disadvantages — it is slower, more costly, and subject to social pressures that can actually impair decision quality. Understanding both the techniques for effective group decision making and the problems that undermine it is essential for managers who use groups to make important decisions.`,
+  points:[
+    { t:'Brainstorming', b:'Brainstorming is a group creativity technique where members generate ideas freely without criticism or evaluation. The rules are: no criticism of ideas, quantity over quality, building on others\' ideas, and wild ideas are welcome. Research shows that brainstorming is most effective when ideas are generated individually first (nominal group), then shared, rather than generated verbally in a group (production blocking reduces output).' },
+    { t:'Nominal Group Technique (NGT)', b:'The NGT structures group decision making to balance individual input with group discussion. Steps: silent individual idea generation, round-robin sharing of ideas (no discussion), clarification discussion, private voting on priorities, and aggregation of votes to determine the final decision. NGT reduces conformity pressure and ensures all members contribute equally.' },
+    { t:'Delphi Technique', b:'The Delphi technique gathers and distills the judgment of a group of experts without requiring them to meet face-to-face. Experts respond to questionnaires, results are summarized and fed back anonymously, and experts revise their views in light of the group summary. Multiple rounds converge on a consensus. It is useful for complex, long-range forecasting but is slow and expensive.' },
+    { t:'Problem – Groupthink', b:'Groupthink occurs when the pressure to conform in a highly cohesive group overrides realistic appraisal of alternatives. Symptoms include illusion of invulnerability, collective rationalization, belief in the group\'s inherent morality, stereotyping of out-groups, pressure on dissenters, self-censorship, illusion of unanimity, and self-appointed mind-guards. Prevention involves encouraging dissent and appointing a devil\'s advocate.' },
+    { t:'Problem – Group Polarization', b:'Group discussion tends to shift individuals toward more extreme positions than they held before. If group members were initially moderately risky, group discussion pushes them toward greater risk. If initially cautious, they become more conservative. This polarization effect — which occurs because arguments reinforce existing views and social comparison encourages adopting more extreme positions — can lead to poor decisions.' },
+    { t:'Group vs. Individual Decisions', b:'Groups outperform individuals when tasks require diverse knowledge, when errors need to be caught (cross-checking), when member acceptance of the decision is critical, and when there is no clear right answer. Individuals outperform groups when speed is essential, when one member is clearly more knowledgeable, and when conformity pressures are likely to suppress the best information.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 6', q:'Q4. Explain types of teams and self-managing teams.',
+  intro:`Teams are groups where individual efforts result in a performance level greater than the sum of individual inputs. Not all groups are teams — teams require greater coordination, shared goals, mutual accountability, and complementary skills than ordinary work groups. Organizations rely on many different types of teams to accomplish different kinds of work. Understanding the characteristics and appropriate uses of each type helps managers design and deploy teams more effectively.`,
+  points:[
+    { t:'Problem-Solving Teams', b:'Problem-solving teams are typically groups of 5–12 employees from the same department who meet for a few hours each week to discuss ways to improve quality, efficiency, and the work environment. Quality circles are a classic example. While useful for generating ideas and recommendations, problem-solving teams rarely have the authority to implement their suggestions unilaterally.' },
+    { t:'Cross-Functional Teams', b:'Cross-functional teams bring together employees from about the same hierarchical level but from different work areas — engineering, marketing, finance, operations — to work toward a shared goal. They are excellent for new product development, process improvement, and complex problems requiring multiple perspectives. They require strong facilitation because of the diversity of backgrounds and priorities involved.' },
+    { t:'Virtual Teams', b:'Virtual teams use computer technology to connect geographically dispersed members who may rarely or never meet face-to-face. They are increasingly common in global organizations. Virtual teams face unique challenges — building trust without face-to-face interaction, managing across time zones, and compensating for the absence of nonverbal communication. Technology platforms (video, collaboration tools) are essential enablers.' },
+    { t:'Self-Managing Teams', b:'Self-managing (or self-directed) teams are groups of employees (typically 10–15) who take on the responsibilities of their former supervisors. They schedule work, assign tasks, make decisions about hiring and firing, and set performance goals. They require highly trained, motivated, and mature members. When implemented well, they dramatically increase motivation, commitment, and performance.' },
+    { t:'Characteristics of Self-Managing Teams', b:'Effective self-managing teams share several characteristics: clearly defined purpose and goals, mutual accountability for results, freedom to make decisions about how work is done, cross-training so all members can perform multiple functions, access to performance data and feedback, and management support that provides resources without micromanagement.' },
+    { t:'When Teams Work Best', b:'Teams are most effective when work is complex and requires diverse skills, when cross-functional coordination is critical, when member commitment to the outcome is important, and when monitoring and control can be distributed among team members. Teams are less appropriate for simple, routine tasks, urgent decisions, or situations where individual accountability is paramount.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 6', q:'Q5. Explain ingredients of effective team and team life cycle.',
+  intro:`Creating an effective team requires more than just assembling a group of talented individuals and pointing them at a goal. Effective teams have specific structural characteristics, strong interpersonal relationships, clear processes, and the right external conditions. Research on team effectiveness has identified a consistent set of factors that distinguish high-performing teams from mediocre ones. The team life cycle — the stages teams go through over time — also shapes effectiveness, as different challenges arise at each stage of team development.`,
+  points:[
+    { t:'Adequate Resources', b:'Teams must have access to the resources they need to accomplish their goals — information, equipment, staffing, and financial support. Resource scarcity is one of the most common obstacles to team effectiveness. Teams that are assigned challenging goals but denied the resources needed to achieve them quickly become frustrated and disengaged.' },
+    { t:'Clear Goals and Roles', b:'Effective teams have crystal clear goals that all members understand and are committed to. Each member understands their specific role and how it contributes to the overall goal. Ambiguity about goals and roles is one of the most common causes of team failure. Role clarity prevents duplication of effort, gaps in coverage, and interpersonal conflict over responsibilities.' },
+    { t:'Trust and Conflict Management', b:'High-performing teams are built on a foundation of mutual trust. Patrick Lencioni\'s model of team dysfunction places absence of trust as the root cause of all other team failures. Trust enables honest communication, productive conflict, commitment to decisions, and mutual accountability. Teams must learn to engage in constructive task conflict while avoiding destructive personal conflict.' },
+    { t:'Appropriate Team Size', b:'Research consistently shows that the most effective teams are small — typically 5 to 9 members. Larger teams suffer from coordination problems, social loafing, and reduced cohesion. As teams grow, the number of interpersonal relationships increases exponentially, making communication and coordination increasingly difficult. When tasks require more people, multiple small teams are preferable to one large team.' },
+    { t:'Team Life Cycle – Stages', b:'Teams evolve through recognizable stages. Forming: members orient themselves and test boundaries. Storming: conflict emerges over direction, power, and roles. Norming: cohesion develops, roles are accepted, norms are established. Performing: the team is fully functional, focusing energy on the task. Adjourning: the team completes its task and disbands, often with emotional significance for members.' },
+    { t:'Leadership and Accountability', b:'Effective teams need strong internal leadership — either a designated team leader or distributed leadership among members. Team leaders must balance task accomplishment with relationship maintenance, facilitate productive conflict, shield the team from external interference, and hold members accountable for commitments. A culture of mutual accountability — where team members hold each other to high standards — distinguishes great teams from average ones.' }
+  ]
+},
+
+// ── CHAPTER 7 ──────────────────────────────────────────────
+{ type:'chapter', roman:'VII', num:'Chapter 07', title:'Organization\nStructure', desc:'Key Elements · Design Options · Departmentation · Matrix Structure' },
+
+{ type:'question', chap:'Chapter 7', q:'Q1. Explain key elements and determinants of organizational structure.',
+  intro:`Organizational structure refers to the way in which job tasks are formally divided, grouped, and coordinated. It provides the framework within which all organizational activities take place. Structure shapes communication patterns, reporting relationships, decision-making processes, and the coordination of work. Designing the right structure for an organization is one of the most important management decisions, as it profoundly influences effectiveness, efficiency, innovation, and employee satisfaction.`,
+  points:[
+    { t:'Work Specialization', b:'Work specialization (division of labour) is the degree to which tasks are subdivided into separate jobs. High specialization means each employee performs a narrow, repetitive set of tasks, leading to efficiency through expertise. However, excessive specialization creates boredom, fatigue, stress, and high absenteeism. Modern organizations balance specialization with job enrichment to capture efficiency while maintaining motivation.' },
+    { t:'Departmentalization', b:'Departmentalization refers to the basis on which jobs are grouped. This can be done by function (marketing, finance, operations), product (each product line has its own department), geography (each region has its own team), customer (different departments serve different customer segments), or process (organized around workflow stages). Each approach has different advantages and disadvantages.' },
+    { t:'Chain of Command', b:'The chain of command is the unbroken line of authority from the top to the bottom of the organization. It specifies who reports to whom. Unity of command (each person has only one boss) and scalar chain (clear line of authority) are traditional principles. Modern flat organizations have shorter chains of command and wider spans of control, enabling faster communication and decision making.' },
+    { t:'Span of Control', b:'Span of control refers to the number of subordinates a manager can effectively supervise. Wide spans (many subordinates) create flat organizations with fewer management levels. Narrow spans create tall hierarchies with more levels. The optimal span depends on task complexity, employee skill, and the need for coordination. Modern trends favour wider spans enabled by information technology and self-managing employees.' },
+    { t:'Centralization vs. Decentralization', b:'Centralization refers to the degree to which decision making is concentrated at a single point. Decentralized organizations push decision-making authority down to lower levels. Centralization provides consistency and control; decentralization provides flexibility and speed. The right balance depends on environment stability, strategy, geographic dispersion, and management capability at lower levels.' },
+    { t:'Determinants of Structure', b:'Organizational structure is determined by several contingency factors: strategy (structure follows strategy, as Chandler argued), size (larger organizations are more formalized and specialized), technology (routine technologies suit mechanistic structures; non-routine technologies suit organic ones), and environment (stable environments favour mechanistic structures; dynamic environments require organic structures).' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 7', q:'Q2. Explain organizational design — common and new options.',
+  intro:`Organizational design is the process of creating or changing an organization's structure to achieve its goals. Over time, as environments change and strategies evolve, organizations must redesign their structures to remain effective. Several common organizational designs have proven useful across many industries and contexts, while newer designs have emerged in response to globalization, technology, and the need for agility. Understanding the full range of design options allows managers to choose the structure best suited to their situation.`,
+  points:[
+    { t:'Simple Structure', b:'The simple structure is characterized by a low degree of departmentalization, wide spans of control, authority centralized in a single person, and little formalization. It is fast, flexible, and inexpensive to maintain. It is most appropriate for small organizations and startups. Its weakness is its dependence on the owner/founder and its inability to scale as the organization grows.' },
+    { t:'Bureaucracy', b:'The bureaucracy is characterized by high formalization, standard operating procedures, specialized tasks, centralized authority, and a clear hierarchy. It achieves efficiency through standardization and predictability. Its weaknesses are rigidity, slow adaptation to change, and tendency to become an end in itself rather than serving the organization\'s goals. Works well in stable environments with routine tasks.' },
+    { t:'Matrix Structure', b:'The matrix structure assigns specialists from functional departments to work on one or more projects simultaneously. It combines functional and project/product structures in a dual authority system. It is well-suited for organizations with complex, changing products in dynamic environments. It maximizes resource utilization but creates role conflict and confusion due to dual authority.' },
+    { t:'Virtual Organization', b:'A virtual organization is a small, core organization that outsources major business functions. It is highly flexible and can quickly adapt to market changes. With minimal permanent structure, it relies on a network of relationships with suppliers, contractors, and specialists. The virtual design dramatically reduces overhead but creates challenges in coordination, quality control, and building organizational culture.' },
+    { t:'Boundaryless Organization', b:'The boundaryless organization seeks to eliminate vertical (hierarchical) and horizontal (departmental) boundaries within the organization and external (customer and supplier) boundaries between the organization and its partners. Enabled by technology, it facilitates free flow of information and collaboration. Jack Welch popularized this concept at GE, arguing that bureaucratic boundaries destroy speed and creativity.' },
+    { t:'Learning Organization', b:'A learning organization is one that has developed the continuous capacity to adapt and change. Characteristics include shared vision, systems thinking, mental model flexibility, team learning, and personal mastery. Peter Senge popularized this concept in "The Fifth Discipline." Learning organizations create cultures where experimentation is encouraged, mistakes are treated as learning opportunities, and knowledge is shared freely.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 7', q:'Q3. Explain types of departmentation and work design.',
+  intro:`Departmentation is the process of grouping jobs and activities into organizational units. The choice of departmentation basis determines how work is coordinated, how resources are allocated, and how information flows within the organization. Work design, on the other hand, refers to how individual jobs are structured — the tasks included, the methods used, and the level of autonomy provided. Both departmentation and work design are critical structural decisions that significantly impact organizational effectiveness and employee motivation.`,
+  points:[
+    { t:'Functional Departmentation', b:'Functional departmentation groups employees by the function they perform — marketing, finance, human resources, operations, and R&D. It promotes specialization and expertise, makes it easy to coordinate within functions, and allows economies of scale. However, it can create silos, slow cross-functional coordination, and make it difficult to hold anyone accountable for overall product or customer outcomes.' },
+    { t:'Product Departmentation', b:'Product departmentation groups activities by product line. Each product division has its own functional specialists — its own marketing, finance, and operations teams. This design improves accountability, speeds decision making for each product line, and fosters specialization around customer needs. The disadvantage is duplication of resources across divisions and potential loss of functional expertise.' },
+    { t:'Geographic Departmentation', b:'Geographic departmentation groups activities by region or territory. Each region has its own management team responsible for all functions in that area. This design is appropriate for organizations serving geographically dispersed markets with different local needs. It allows responsiveness to local conditions but may duplicate resources and create coordination challenges across regions.' },
+    { t:'Customer Departmentation', b:'Customer departmentation groups activities around different types of customers. An organization might have separate divisions for retail customers, corporate clients, and government contracts. This design enables deep understanding of and responsiveness to each customer segment. It can lead to resource duplication if customer segments have different needs that require entirely separate capabilities.' },
+    { t:'Work Design – Job Characteristics Model', b:'The Job Characteristics Model (Hackman & Oldham) identifies five core job dimensions that influence motivation and satisfaction: skill variety (different skills used), task identity (completing a whole piece of work), task significance (impact on others), autonomy (freedom to schedule and perform work), and feedback (clear information on results). High scores on these dimensions create intrinsic motivation.' },
+    { t:'Work Design Options', b:'Work design strategies include job rotation (moving employees between different tasks), job enlargement (adding more tasks at the same level), job enrichment (adding more responsibility and autonomy), compressed workweek (full week in fewer days), flextime (flexible start and end times), and telecommuting. Each option has different effects on motivation, performance, and work-life balance.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 7', q:'Q4. Difference between product and functional structure.',
+  intro:`Two of the most fundamental choices in organizational design are whether to organize by function (grouping people by what they do — marketing, finance, operations) or by product (grouping people by what they produce — by product line, brand, or service category). Both structures are widely used and both have significant advantages and disadvantages. Most large organizations use elements of both structures, and many eventually adopt a matrix structure that formally combines them. Understanding the tradeoffs between these two fundamental structures is essential for any manager involved in organizational design.`,
+  points:[
+    { t:'Basis of Grouping', b:'Functional structure groups employees by their area of expertise or the type of work they do — all marketers together, all engineers together, all accountants together. Product structure groups employees by the product or service they work on — all people working on Product A together, regardless of their functional specialty. This fundamental difference drives all other distinctions between the two structures.' },
+    { t:'Accountability and Coordination', b:'Functional structure makes it difficult to hold any single person or unit accountable for overall product or customer outcomes — responsibility is diffused across multiple departments. Product structure creates clear profit-and-loss accountability at the product level. Coordination within functional areas is easy in functional structures but harder across functions. Product structures have the opposite coordination pattern.' },
+    { t:'Specialization and Efficiency', b:'Functional structures maximize functional specialization and allow economies of scale by pooling specialists together. A company with one marketing department serving all products is more efficient than one with separate marketing teams for each product. However, this efficiency comes at the cost of cross-functional coordination and responsiveness to individual product or customer needs.' },
+    { t:'Flexibility and Responsiveness', b:'Product structures are more flexible and responsive because decision-making authority is concentrated within each product division. Product managers can quickly adapt to market changes without waiting for coordination across functional silos. Functional structures are slower to respond because changes require coordination across multiple departments, each with its own priorities and processes.' },
+    { t:'Size and Complexity', b:'Small to medium-sized organizations with limited product lines typically use functional structures because they are simpler and more efficient at that scale. Large, diversified organizations with multiple products serving different markets typically adopt product structures or a combination (matrix). The complexity of managing multiple functional specialists across diverse products drives the shift to product organization.' },
+    { t:'Summary Comparison', b:'Functional structure: High specialization, economies of scale, difficult cross-functional coordination, slow response, no clear product accountability, best for stable single-product environments. Product structure: lower specialization efficiency, resource duplication, excellent product accountability, fast response, good customer focus, best for dynamic multi-product environments. The choice depends on the organization\'s strategy, size, and environment.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 7', q:'Q5. Explain matrix structure with advantages and disadvantages.',
+  intro:`The matrix structure is a hybrid organizational design that simultaneously groups employees by function and by project or product. An employee in a matrix organization has two bosses — a functional manager and a project or product manager. This dual authority structure violates the classical management principle of unity of command but is designed to gain the benefits of both functional specialization and project coordination. The matrix is used extensively in industries like aerospace, construction, high technology, and consulting where complex, changing projects require both technical expertise and cross-functional coordination.`,
+  points:[
+    { t:'Structure of Matrix', b:'In a matrix structure, the vertical axis represents functional departments (engineering, marketing, finance), and the horizontal axis represents projects or products. Each employee sits at the intersection — they report to their functional manager for technical standards, career development, and functional expertise, and to their project manager for day-to-day task assignments, priorities, and project deliverables.' },
+    { t:'Types of Matrix', b:'There are three types of matrix structures. Weak matrix maintains functional authority, with project managers having limited power as coordinators. Balanced matrix shares authority relatively equally between functional and project managers. Strong matrix gives project managers dominant authority over functional managers. The appropriate type depends on the relative importance of functional expertise vs. project integration.' },
+    { t:'Advantages of Matrix', b:'Matrix structures offer several significant advantages: efficient use of specialized resources (specialists are shared across projects rather than dedicated to one); better coordination between functional specialists working on the same project; enhanced flexibility in response to changing project requirements; opportunities for professional development as specialists work on diverse projects; and improved information flow across functional boundaries.' },
+    { t:'Disadvantage – Dual Authority', b:'The most significant disadvantage of the matrix is the confusion created by dual authority. Having two bosses creates ambiguity about priorities, creates opportunities for manipulation, and generates stress for employees caught between conflicting demands. When the functional manager and project manager disagree — which is common — the employee is put in an impossible position.' },
+    { t:'Disadvantage – Conflict and Cost', b:'Matrix structures generate considerable interpersonal conflict — between project and functional managers competing for resources and authority, and between projects competing for the same scarce specialists. Managing this conflict requires extensive meetings and negotiations that are costly in time and energy. The overhead cost of managing a matrix is significantly higher than simpler structures.' },
+    { t:'When to Use Matrix', b:'Matrix structures are most appropriate when the organization is under pressure from two or more critical dimensions (function and product), when the work is complex, non-routine, and interdependent, when the environment is dynamic and uncertain, when economies of scale in specialist utilization are important, and when the organization has the management maturity to handle the complexity and conflict the matrix generates.' }
+  ]
+},
+
+// ── CHAPTER 8 ──────────────────────────────────────────────
+{ type:'chapter', roman:'VIII', num:'Chapter 08', title:'Leadership', desc:'Types · Styles · Theories · Fiedler · Path-Goal · Managerial Grid' },
+
+{ type:'question', chap:'Chapter 8', q:'Q1. Explain leadership — definition, types and styles.',
+  intro:`Leadership is the ability to influence a group toward the achievement of a vision or set of goals. The source of leadership influence may be formal — such as that provided by managerial rank — or informal, emerging from within a group. Leadership is one of the most studied topics in organizational behaviour because of its profound impact on individual, group, and organizational performance. Effective leadership can transform mediocre organizations into excellent ones, while poor leadership can destroy the best-designed organizations.`,
+  points:[
+    { t:'Definition of Leadership', b:'Leadership is the process of influencing people to work willingly and enthusiastically toward group goals. It involves creating vision, aligning people, motivating, and inspiring. Warren Bennis distinguished leaders from managers: managers do things right; leaders do the right things. Leadership is about influence and direction, not just position and authority.' },
+    { t:'Formal vs. Informal Leaders', b:'Formal leaders are appointed by the organization and have official authority to direct others. Informal leaders emerge from within the group based on personal characteristics, expertise, or interpersonal skills rather than formal position. Informal leaders can be more influential than formal leaders in shaping group norms, attitudes, and behaviour. Effective managers seek to align formal and informal leadership.' },
+    { t:'Transactional vs. Transformational', b:'Transactional leaders guide followers toward established goals by clarifying role and task requirements and providing contingent rewards. Transformational leaders inspire followers to transcend their own self-interest for the good of the organization and create profound change by articulating a compelling vision, stimulating followers intellectually, and providing individualized consideration.' },
+    { t:'Autocratic Style', b:'Autocratic leaders make decisions unilaterally, without input from subordinates. They centralize authority, dictate work methods, and control all decisions. This style can be effective in crises or when followers are unskilled and require close supervision. However, it stifles creativity, reduces commitment, and can create resentment when applied inappropriately or excessively.' },
+    { t:'Democratic Style', b:'Democratic (participative) leaders involve followers in decision making. They consult with their team, seek input, and delegate authority. This style builds commitment, develops employee skills, and produces higher quality decisions in complex situations. It is less effective in crises requiring rapid decisions or with followers who lack the knowledge or confidence to contribute meaningfully.' },
+    { t:'Laissez-Faire Style', b:'Laissez-faire leaders provide minimal guidance and leave followers free to make their own decisions. This style is effective with highly skilled, self-motivated professionals who need autonomy to do their best work. However, with less experienced or motivated employees, laissez-faire leadership leads to role confusion, low productivity, and lack of accountability.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 8', q:'Q2. Explain leadership theories.',
+  intro:`Over the past century, researchers have developed numerous theories to explain what makes some leaders more effective than others. These theories have evolved from trait approaches (leaders are born, not made) through behavioural approaches (leadership is a set of learnable behaviours) to situational and contingency approaches (effective leadership depends on the situation) and finally to transformational and charismatic approaches (great leadership inspires followers to achieve extraordinary outcomes). Understanding these theoretical frameworks gives leaders a rich toolkit for developing their own effectiveness.`,
+  points:[
+    { t:'Trait Theory', b:'Trait theories attempt to identify the personal characteristics that distinguish leaders from non-leaders. Early research identified traits like intelligence, self-confidence, determination, integrity, and sociability as common to effective leaders. Modern research adds emotional intelligence as a particularly important leadership trait. However, no single set of traits predicts leadership effectiveness across all situations.' },
+    { t:'Behavioural Theories', b:'Behavioural theories focus on what leaders do rather than what they are. Ohio State studies identified two dimensions: Initiating Structure (task-oriented behaviours — organizing, directing, clarifying expectations) and Consideration (relationship-oriented behaviours — mutual trust, respect, warmth). University of Michigan studies similarly identified production-oriented and employee-oriented leadership behaviours.' },
+    { t:'Contingency Theories', b:'Contingency theories argue that leadership effectiveness depends on the fit between the leader\'s style and the situation. Different situations require different styles. Fiedler\'s Contingency Model, Hersey and Blanchard\'s Situational Leadership, and the Path-Goal Theory are all contingency models. They share the fundamental insight that there is no universally best leadership style.' },
+    { t:'Transformational Leadership Theory', b:'Transformational leadership theory proposes that the most effective leaders inspire followers to achieve extraordinary outcomes by articulating a compelling vision, modelling commitment, stimulating intellectual curiosity, and providing individualized support. Transformational leaders create genuine change — not just compliance — by appealing to followers\' higher-order needs and values.' },
+    { t:'Charismatic Leadership Theory', b:'Charismatic leaders have extraordinary influence over followers based on their personal magnetic quality. They articulate a compelling vision, display unconventional behaviour, take personal risks, are sensitive to followers\' needs, and communicate high expectations. Research shows that charismatic leadership is particularly powerful in crises and when followers are strongly ideologically oriented.' },
+    { t:'Leader-Member Exchange (LMX) Theory', b:'LMX theory proposes that leaders form different quality relationships with different followers — an "in-group" that receives trust, attention, and autonomy, and an "out-group" that receives formal, transactional treatment. In-group members perform better, are more satisfied, and have lower turnover. Effective leaders work to expand their in-group to include as many followers as possible.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 8', q:'Q3. Explain Fiedler\'s model.',
+  intro:`Fred Fiedler developed one of the first and most researched contingency theories of leadership. Fiedler's Contingency Model proposes that effective group performance depends on the proper match between the leader's style of interacting with followers and the degree to which the situation gives the leader control and influence. Unlike most other theories, Fiedler argued that leadership style is relatively fixed and difficult to change — so rather than training leaders to adapt their style, organizations should match leaders to situations that fit their natural style.`,
+  points:[
+    { t:'Measuring Leadership Style – LPC', b:'Fiedler measured leadership style using the Least Preferred Coworker (LPC) scale. Leaders who describe their least preferred coworker in relatively positive terms are high LPC leaders — relationship-oriented. Those who describe their LPC in very negative terms are low LPC leaders — task-oriented. The LPC score reflects the leader\'s primary motivational orientation, not their behaviour.' },
+    { t:'Situational Favourableness', b:'Fiedler identified three situational factors that determine how much control the leader has. Leader-member relations — the degree of trust and respect followers have for the leader. Task structure — the degree to which the job is structured with clear procedures and goals. Position power — the degree of influence the leader has over hiring, firing, pay, and promotion. Together these determine situational favourableness (control).' },
+    { t:'Situational Categories', b:'By combining the three situational factors, Fiedler created eight situational categories ranging from highly favourable (strong relations, structured task, high power) to highly unfavourable (poor relations, unstructured task, low power). The middle categories represent moderately favourable situations. Each category requires a different leadership style for optimal effectiveness.' },
+    { t:'Matching Style to Situation', b:'Fiedler\'s research found that task-oriented (low LPC) leaders perform best in highly favourable situations (everything is in their favour) and in highly unfavourable situations (they need to focus on task completion to survive). Relationship-oriented (high LPC) leaders perform best in moderately favourable situations where interpersonal skills add the most value.' },
+    { t:'Implications', b:'Since Fiedler believes leadership style is fixed, the practical implication is that organizations should either engineer situations to fit the leader (change the situational factors) or match leaders to situations that fit their style. If a relationship-oriented leader is in a highly unfavourable situation, the solution is to change the situation (improve relations, clarify task) rather than change the leader\'s style.' },
+    { t:'Criticisms', b:'Fiedler\'s model has been criticized on several grounds. The LPC score lacks face validity (it is not obvious why a person\'s description of their least preferred coworker reveals their leadership style). The model ignores leader intelligence, experience, and cognitive complexity. The situational variable measurement has been challenged. Despite these criticisms, the model has received reasonable empirical support and remains influential.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 8', q:'Q4. Explain Path Goal theory.',
+  intro:`The Path-Goal Theory of Leadership, developed primarily by Robert House, proposes that effective leaders increase follower satisfaction and performance by clarifying the paths (behaviours) that lead to desired goals and by removing obstacles that block progress along those paths. The leader's job is essentially to be a guide and motivator — helping followers understand what they need to do to achieve desired outcomes and ensuring that the path is clear and rewarding. The theory draws heavily on expectancy theory of motivation.`,
+  points:[
+    { t:'Core Proposition', b:'Path-Goal Theory proposes that leader behaviour is motivating to the extent that it increases follower expectancy (belief that effort leads to performance), instrumentality (belief that performance leads to outcomes), and valence (the value of those outcomes). Leaders achieve this by clarifying the path to goals, removing obstacles, and providing appropriate rewards and support.' },
+    { t:'Directive Leadership Style', b:'Directive leaders provide specific guidance, clear expectations, detailed schedules, and close supervision. This style is most effective when tasks are ambiguous or stressful, when followers lack experience or self-confidence, and when there is little existing structure in the work environment. It reduces uncertainty and provides the structure followers need to perform effectively.' },
+    { t:'Supportive Leadership Style', b:'Supportive leaders show genuine concern for follower needs and well-being, are friendly and approachable, and create a warm, supportive work climate. This style is most effective with followers performing tedious, frustrating, or stressful tasks where social support and emotional encouragement significantly affect performance and satisfaction.' },
+    { t:'Participative Leadership Style', b:'Participative leaders consult with followers, share information, and consider follower suggestions before making decisions. This style is most effective with followers who are experienced, internally controlled (high internal locus of control), and work on non-routine tasks. Participation increases commitment to decisions and leverages followers\' knowledge and creativity.' },
+    { t:'Achievement-Oriented Style', b:'Achievement-oriented leaders set challenging goals, expect high performance, and express confidence in followers\' ability to meet these expectations. This style is most effective with followers who have high achievement needs and who work on ambiguous, non-routine tasks where high expectations and confidence from the leader directly boost performance.' },
+    { t:'Contingency Variables', b:'Path-Goal Theory identifies two key contingency variables that determine which leadership style works best. Environmental factors (task structure, formal authority system, work group characteristics) are outside the follower\'s control. Follower characteristics (locus of control, experience, perceived ability) influence how they interpret and respond to different leadership behaviours. The optimal style depends on both.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 8', q:'Q5. Explain managerial grid.',
+  intro:`The Managerial Grid, developed by Robert Blake and Jane Mouton in 1964, is a two-dimensional model of leadership that identifies different leadership styles based on the leader's concern for production (task accomplishment) and concern for people (employee well-being and relationships). Each dimension is rated on a scale of 1 to 9, creating a grid of 81 possible leadership positions. Blake and Mouton identified five major styles and argued that the 9,9 Team Management style is universally superior to all others.`,
+  points:[
+    { t:'The Two Dimensions', b:'Concern for production (horizontal axis, 1–9) reflects the degree to which the leader emphasizes task accomplishment, results, efficiency, and productivity. Concern for people (vertical axis, 1–9) reflects the degree to which the leader emphasizes employee satisfaction, morale, relationships, and well-being. Unlike contingency theories, Blake and Mouton argued that the best leaders are high on both dimensions simultaneously.' },
+    { t:'1,1 – Impoverished Management', b:'Impoverished leaders (1,1) show minimal concern for both production and people. They do the minimum required to keep their job — they avoid problems, take no initiatives, and provide little direction or support. This style leads to organizational dysfunction, low morale, and poor performance. It reflects indifferent, disengaged leadership at its worst.' },
+    { t:'9,1 – Task (Authority) Management', b:'Task managers (9,1) are highly focused on production and very unconcerned with people. They see people as tools for achieving production goals. They dictate, control, and demand compliance. This style can achieve short-term results but creates resentment, eliminates initiative, and produces high turnover. It resembles the autocratic leadership style.' },
+    { t:'1,9 – Country Club Management', b:'Country Club managers (1,9) prioritize employee happiness and relationships over production. They avoid conflict, focus on creating a pleasant environment, and are extremely people-friendly. This style creates a comfortable but often unproductive organization. Employees may be happy but performance suffers when people-orientation is not balanced with performance expectations.' },
+    { t:'5,5 – Middle-of-the-Road Management', b:'Middle-of-the-road managers (5,5) balance concern for production and people but achieve adequate levels of both without excelling at either. They compromise — accepting satisfactory rather than excellent performance in exchange for acceptable morale. Blake and Mouton considered this style suboptimal because it represents a compromise rather than a genuine integration of the two concerns.' },
+    { t:'9,9 – Team Management', b:'Team managers (9,9) demonstrate high concern for both production and people simultaneously. They believe that committed, engaged employees who work in a climate of trust and mutual respect naturally achieve high production. They achieve results through building genuine teamwork and commitment. Blake and Mouton considered this the universally best style, although critics argue this ignores situational factors.' }
+  ]
+},
+
+// ── CHAPTER 9 ──────────────────────────────────────────────
+{ type:'chapter', roman:'IX', num:'Chapter 09', title:'Conflict\nManagement', desc:'Individual Conflict · Organizational Conflict · Resolution Techniques' },
+
+{ type:'question', chap:'Chapter 9', q:'Q1. Explain individual conflict — definition and causes.',
+  intro:`Individual conflict refers to the psychological struggle that occurs within or involving a single person in an organizational setting. It arises from competing demands, incompatible roles, or internal tensions between a person's values, goals, or needs. Individual conflict at work can be profoundly distressing and is a major source of stress, reduced performance, and interpersonal difficulties. Understanding the nature and causes of individual conflict equips managers to design roles, systems, and cultures that minimize needless conflict while preserving the productive tension that drives individual growth.`,
+  points:[
+    { t:'Intrapersonal Conflict', b:'Intrapersonal conflict occurs within a single individual — a psychological struggle between competing desires, values, or courses of action. It can take the form of approach-approach conflict (choosing between two desirable options), avoidance-avoidance conflict (choosing between two undesirable options), or approach-avoidance conflict (a single option with both attractive and unattractive aspects). Career decisions often involve all three types.' },
+    { t:'Role Conflict', b:'Role conflict occurs when the expectations associated with one role are incompatible with those of another. A manager who is expected to be both a strict cost-cutter (by superiors) and a supportive mentor (by subordinates) experiences role conflict. Person-role conflict occurs when job demands contradict personal values — a salesperson asked to make misleading claims experiences this type of conflict.' },
+    { t:'Role Ambiguity', b:'Role ambiguity occurs when the expectations, responsibilities, and boundaries of one\'s role are unclear. The individual is unsure what is expected of them, what authority they have, or how their performance will be evaluated. Role ambiguity is particularly common in new roles, after organizational changes, and in organizations with poor communication. It generates anxiety and reduces performance and satisfaction.' },
+    { t:'Goal Conflict', b:'Goal conflict arises when a person simultaneously pursues multiple goals that are incompatible. For example, an employee may desire both career advancement (requiring extra time and effort) and a rich personal life (requiring time away from work). Work-life balance tension is the most common form of individual goal conflict in modern organizational life.' },
+    { t:'Personal Values Conflict', b:'When organizational demands, management directives, or role requirements conflict with an individual\'s deeply held personal values — ethical principles, family commitments, religious beliefs — the resulting conflict can be severe. Employees asked to engage in practices they consider unethical experience intense personal values conflict, which can lead to stress, disengagement, and ultimately, exit.' },
+    { t:'Frustration', b:'Frustration occurs when a person\'s goal-directed behaviour is blocked by some obstacle — a difficult colleague, organizational politics, bureaucratic rules, or resource limitations. Frustrated individuals may respond with aggression, withdrawal, resignation, or constructive problem-solving, depending on their personality, the organization\'s culture, and the nature of the obstacle.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 9', q:'Q2. Explain organizational conflict — definition, types and causes.',
+  intro:`Organizational conflict is a state of disagreement caused by actual or perceived differences in the needs, values, goals, and interests of people working in or with the organization. Conflict is not inherently bad — the interactionist view of conflict holds that some level of conflict is necessary to keep groups and organizations self-critical and innovative. However, unmanaged conflict destroys teamwork, wastes resources, poisons cultures, and drives away talented people. Understanding the types and causes of organizational conflict is the foundation of effective conflict management.`,
+  points:[
+    { t:'Functional vs. Dysfunctional Conflict', b:'Functional (constructive) conflict supports the goals of the group and improves its performance. It stimulates debate, challenges assumptions, and promotes creativity and innovation. Dysfunctional (destructive) conflict hinders group performance by diverting energy from productive work to interpersonal battles, creating hostile work environments, and destroying trust. The key question is not whether conflict exists but whether it is constructive or destructive.' },
+    { t:'Task Conflict', b:'Task conflict involves disagreements about the content and goals of the work. When managed well, task conflict stimulates critical thinking, challenges poor decisions, and improves the quality of choices. It is most constructive in complex, non-routine tasks requiring creative thinking. Research shows that low to moderate levels of task conflict improve team decision quality while very high levels impair performance.' },
+    { t:'Relationship Conflict', b:'Relationship conflict involves interpersonal incompatibilities — personality clashes, personal dislike, and interpersonal tension unrelated to the work itself. Research consistently shows that relationship conflict is almost always dysfunctional — it increases stress, reduces information sharing, impairs cognitive performance, and destroys team cohesion. The most effective teams manage to separate task disagreement from personal antagonism.' },
+    { t:'Causes – Communication Failures', b:'Communication failures are one of the most common causes of organizational conflict. Misunderstandings arise from semantic difficulties (different meanings attached to words), insufficient information sharing, noise in communication channels, and information overload. In global organizations, language differences and cultural communication styles add additional sources of misunderstanding and conflict.' },
+    { t:'Causes – Structural Factors', b:'Organizational structure generates conflict through task interdependence (when units depend on each other for resources or information), role ambiguity, competition for scarce resources, jurisdictional ambiguity (unclear boundaries between departments), specialization (different groups develop different values and perspectives), and the status differences created by hierarchical authority systems.' },
+    { t:'Causes – Personal Differences', b:'Individual differences in values, backgrounds, experiences, and personalities are a constant source of organizational conflict. When people with fundamentally different values must work closely together, conflict is almost inevitable. Generational differences, cultural backgrounds, educational differences, and personality incompatibilities all contribute to the rich tapestry of interpersonal conflict in modern organizations.' }
+  ]
+},
+
+{ type:'question', chap:'Chapter 9', q:'Q3. Explain conflict resolution techniques.',
+  intro:`Conflict resolution is the process of ending a conflict and reaching an agreement that satisfies the needs of all parties. Effective conflict resolution is one of the most important managerial skills. Different situations call for different resolution approaches — what works for a minor interpersonal misunderstanding is inappropriate for a serious organizational dispute. Understanding a range of resolution techniques and knowing when to apply each one enables managers to handle conflicts constructively and turn potentially destructive situations into opportunities for learning and improved relationships.`,
+  points:[
+    { t:'Collaboration (Problem Solving)', b:'Collaboration involves parties working together to find a solution that fully satisfies the needs of all parties — a win-win outcome. It requires open communication, mutual respect, and genuine commitment to understanding each other\'s needs. While time-consuming, collaboration produces the highest-quality outcomes and the strongest relationships. It is most appropriate when the issue is too important to compromise and maintaining the relationship is critical.' },
+    { t:'Compromise', b:'Compromise involves each party giving up something of value to reach a mutually acceptable solution. It produces a partial win for both parties. Compromise is appropriate when goals are moderately important, when parties have equal power, when time is limited, or when collaboration has failed. While it resolves conflict quickly, it may leave both parties somewhat dissatisfied if their core needs are sacrificed.' },
+    { t:'Accommodation', b:'Accommodation involves one party giving in to the other\'s demands. It preserves the relationship by sacrificing one party\'s position. It is appropriate when maintaining the relationship is more important than the specific issue, when the accommodating party realizes they are wrong, or as a goodwill gesture to build relationship capital for future disagreements. Overuse creates exploitation and resentment.' },
+    { t:'Competition (Forcing)', b:'Competition involves pursuing one\'s own interests at the expense of the other party — a win-lose approach. It is appropriate in emergencies requiring quick decisions, when defending against exploitation, or when the issue is vital and one party is clearly right. However, competition damages relationships, creates resentment, and should be used sparingly in organizational settings.' },
+    { t:'Avoidance', b:'Avoidance involves withdrawing from or suppressing the conflict without resolving it. It is appropriate when the issue is trivial, when confrontation costs exceed benefits, when more information is needed before engaging, or when others can resolve the conflict more effectively. However, persistent avoidance of significant conflicts allows them to fester, grow, and ultimately become more destructive.' },
+    { t:'Third-Party Interventions', b:'When parties cannot resolve conflict on their own, third-party interventions become necessary. Mediation involves a neutral third party facilitating communication and helping parties reach a mutually acceptable solution. Arbitration involves a third party making a binding decision. Organizational ombudsmen and peer review panels provide structured channels for conflict resolution that maintain fairness and due process.' }
+  ]
+},
+
+];
+
+// ============================================================
+let currentPage = 0;
+let isAnimating = false;
+const totalPages = pages.length;
+
+function playSwipeSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.setValueAtTime(800, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.08);
+    g.gain.setValueAtTime(0.03, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    o.start(); o.stop(ctx.currentTime + 0.1);
+  } catch(e) {}
+}
+
+function renderPage(data, index) {
+  const div = document.createElement('div');
+  div.className = data.type === 'chapter' ? 'page chapter-page' : 'page';
+
+  if (data.type === 'chapter') {
+    div.innerHTML = `
+      <div class="chapter-content">
+        <div class="chapter-roman">${data.roman}</div>
+        <span class="chapter-num-label">${data.num}</span>
+        <div class="chapter-title">${data.title.replace('\n','<br>')}</div>
+        <div class="chapter-divider"></div>
+        <div class="chapter-desc">${data.desc}</div>
+      </div>
+      <div class="chapter-swipe-hint">SWIPE RIGHT TO BEGIN →</div>
+    `;
+  } else {
+    let html = '';
+    html += `<div class="qbank-tag">Organizational Behaviour · Question Bank</div>`;
+    html += `<div class="q-label">Question</div>`;
+    html += `<div class="question">${data.q}</div>`;
+    html += `<strong class="ans-label">ANS)</strong>`;
+    html += `<div class="intro">${data.intro}</div>`;
+
+    if (data.points) {
+      data.points.forEach((p, i) => {
+        html += `<div class="point">
+          <div class="point-title" data-num="${i+1}.">${p.t}</div>
+          <div class="point-body">${p.b}</div>
+        </div>`;
+      });
+    }
+
+    div.innerHTML = `
+      <div class="page-header">
+        <span class="page-chapter-tag">${data.chap}</span>
+        <span class="page-num">${index + 1} / ${totalPages}</span>
+      </div>
+      <div class="page-content">${html}</div>
+    `;
+  }
+  return div;
+}
+
+function buildBook() {
+  const wrapper = document.getElementById('zoom-wrapper');
+  pages.forEach((p, i) => wrapper.appendChild(renderPage(p, i)));
+  buildNavPanel();
+  showPage(0, null);
+}
+
+function buildNavPanel() {
+  const container = document.getElementById('nav-items-container');
+  container.innerHTML = '';
+  let lastChap = '';
+  pages.forEach((p, i) => {
+    if (p.type === 'chapter') {
+      if (lastChap) {
+        const sep = document.createElement('div');
+        sep.style.height = '6px';
+        container.appendChild(sep);
+      }
+      lastChap = p.num;
+      const item = document.createElement('div');
+      item.className = 'nav-item chapter-nav';
+      item.dataset.idx = i;
+      item.innerHTML = `<div class="nav-item-num" style="font-size:8px">${p.roman || '✦'}</div><div class="nav-item-label">${p.num}</div>`;
+      item.onclick = () => { jumpTo(i); closeNav(); };
+      container.appendChild(item);
+    } else {
+      const item = document.createElement('div');
+      item.className = 'nav-item';
+      item.dataset.idx = i;
+      const qShort = p.q.replace(/^(Q\d+\.)\s*/,'').substring(0,38) + (p.q.length > 45 ? '…' : '');
+      item.innerHTML = `<div class="nav-item-num">${i + 1}</div><div class="nav-item-label">${qShort}</div>`;
+      item.onclick = () => { jumpTo(i); closeNav(); };
+      container.appendChild(item);
+    }
+  });
+}
+
+function showPage(idx, direction) {
+  if (isAnimating && direction !== null) return;
+  const allPages = document.querySelectorAll('#zoom-wrapper .page');
+  const currentEl = document.querySelector('#zoom-wrapper .page.active');
+  const nextEl = allPages[idx];
+  if (!nextEl || nextEl === currentEl) return;
+
+  isAnimating = true;
+  if (direction !== null) playSwipeSound();
+
+  if (currentEl && direction !== null) {
+    const outClass = direction > 0 ? 'flip-out-left' : 'flip-out-right';
+    currentEl.classList.add(outClass);
+    currentEl.addEventListener('animationend', () => {
+      currentEl.classList.remove('active', outClass);
+    }, { once: true });
+  } else if (currentEl) {
+    currentEl.classList.remove('active');
+  }
+
+  nextEl.classList.add('active');
+  if (direction !== null) {
+    const inClass = direction > 0 ? 'flip-in-right' : 'flip-in-left';
+    nextEl.classList.add(inClass);
+    nextEl.addEventListener('animationend', () => {
+      nextEl.classList.remove(inClass);
+      isAnimating = false;
+    }, { once: true });
+  } else {
+    isAnimating = false;
+  }
+
+  const content = nextEl.querySelector('.page-content');
+  if (content) content.scrollTop = 0;
+
+  currentPage = idx;
+  updateNav();
+}
+
+function goPage(dir) {
+  const next = currentPage + dir;
+  if (next < 0 || next >= totalPages) return;
+  showPage(next, dir);
+}
+
+function jumpTo(idx) {
+  const dir = idx > currentPage ? 1 : -1;
+  showPage(idx, dir);
+}
+
+function updateNav() {
+  document.getElementById('btn-prev').disabled = currentPage === 0;
+  document.getElementById('btn-next').disabled = currentPage === totalPages - 1;
+  const p = pages[currentPage];
+  const label = p.type === 'chapter' ? p.num : `${p.chap} · ${currentPage + 1}/${totalPages}`;
+  document.getElementById('nav-label').textContent = label;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.idx) === currentPage);
+  });
+}
+
+function openBook() {
+  const cover = document.getElementById('cover');
+  cover.classList.add('open');
+  document.getElementById('nav-bar').style.display = 'flex';
+  document.getElementById('menu-btn').style.display = 'flex';
+  document.getElementById('zoom-controls').style.display = 'flex';
+  setTimeout(() => {
+    const hint = document.getElementById('swipe-hint');
+    hint.classList.add('show');
+    setTimeout(() => hint.classList.remove('show'), 3000);
+  }, 1000);
+}
+
+function toggleNav() {
+  const panel = document.getElementById('nav-panel');
+  const overlay = document.getElementById('nav-overlay');
+  const btn = document.getElementById('menu-btn');
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  overlay.classList.toggle('show', !isOpen);
+  btn.classList.toggle('active', !isOpen);
+}
+function closeNav() {
+  document.getElementById('nav-panel').classList.remove('open');
+  document.getElementById('nav-overlay').classList.remove('show');
+  document.getElementById('menu-btn').classList.remove('active');
+}
+
+// SWIPE
+let touchStartX = 0, touchStartY = 0, touchTime = 0;
+let scrollLocked = false;
+
+document.getElementById('book').addEventListener('touchstart', e => {
+  if (e.touches.length > 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  touchTime = Date.now();
+  scrollLocked = false;
+}, { passive: true });
+
+document.getElementById('book').addEventListener('touchmove', e => {
+  if (e.touches.length > 1) return;
+  const dx = e.touches[0].clientX - touchStartX;
+  const dy = e.touches[0].clientY - touchStartY;
+  if (!scrollLocked && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) scrollLocked = true;
+}, { passive: true });
+
+document.getElementById('book').addEventListener('touchend', e => {
+  if (e.changedTouches.length > 1 || scrollLocked) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  const dt = Date.now() - touchTime;
+  const velocity = Math.abs(dx) / dt;
+  if (Math.abs(dx) > Math.abs(dy) && (Math.abs(dx) > 45 || velocity > 0.3)) {
+    if (dx < 0) goPage(1);
+    else goPage(-1);
+  }
+}, { passive: true });
+
+// PINCH ZOOM
+let pinchStartDist = 0, currentScale = 1, baseScale = 1;
+
+function getPinchDist(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.sqrt(dx*dx + dy*dy);
+}
+
+document.getElementById('book').addEventListener('touchstart', e => {
+  if (e.touches.length === 2) { pinchStartDist = getPinchDist(e.touches); baseScale = currentScale; }
+}, { passive: true });
+
+document.getElementById('book').addEventListener('touchmove', e => {
+  if (e.touches.length === 2) {
+    const dist = getPinchDist(e.touches);
+    const scale = Math.min(3, Math.max(1, baseScale * (dist / pinchStartDist)));
+    currentScale = scale;
+    applyZoom(scale);
+    e.preventDefault();
+  }
+}, { passive: false });
+
+document.getElementById('book').addEventListener('touchend', e => {
+  if (e.touches.length < 2 && currentScale < 1.1) { currentScale = 1; applyZoom(1); }
+}, { passive: true });
+
+function applyZoom(scale) {
+  const w = document.getElementById('zoom-wrapper');
+  w.style.transition = 'transform 0.1s';
+  w.style.transformOrigin = 'top center';
+  w.style.transform = `scale(${scale})`;
+}
+
+function zoomIn() { currentScale = Math.min(3, currentScale + 0.25); applyZoom(currentScale); }
+function zoomOut() { currentScale = Math.max(1, currentScale - 0.25); applyZoom(currentScale); }
+function zoomReset() { currentScale = 1; applyZoom(1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goPage(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goPage(-1);
+  if (e.key === 'Escape') closeNav();
+});
+
+buildBook();
+</script>
+</body>
+</html>
